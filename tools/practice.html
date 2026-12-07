@@ -63,11 +63,9 @@
           <select id="topic"></select>
         </span>
         <span id="chapWrap" class="chapters" hidden>
-          <strong style="font-size:.9rem;color:var(--muted)">Advanced Algebra chapters:</strong>
-          <label><input type="checkbox" class="chap" value="1" checked> 1</label>
-          <label><input type="checkbox" class="chap" value="2" checked> 2</label>
-          <label><input type="checkbox" class="chap" value="3" checked> 3</label>
-          <label><input type="checkbox" class="chap" value="5" checked> 5.1–5.4</label>
+          <label for="exam" style="color:var(--muted);font-size:.9rem">Review for</label>
+          <select id="exam"></select>
+          <span id="chapBoxes" class="chapters"></span>
         </span>
         <span style="flex:1"></span>
         <button class="btn btn-outline btn-sm" id="reset">Reset score</button>
@@ -98,8 +96,8 @@
       <!-- Mock Test -->
       <div class="pp" id="testView" hidden>
         <div id="testSetup" class="setup">
-          <h2>Mock Test: Advanced Algebra, Chapters 1–3 &amp; 5.1–5.4</h2>
-          <p>Answer every question, then see your score, which topics to review, and a worked solution for each problem. Use the chapter boxes above to choose what's on the test.</p>
+          <h2 id="testTitle">Mock Test</h2>
+          <p>Answer every question, then see your score, which topics to review, and a worked solution for each problem. Use the boxes above to choose the exam and which chapters are on it.</p>
           <p style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
             <label for="testLen"><strong>Number of questions</strong></label>
             <select id="testLen"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option></select>
@@ -124,7 +122,7 @@
         <div id="testResults" hidden></div>
       </div>
     </div>
-    <p style="margin-top:18px;color:var(--muted);font-size:.92rem">Teachers: topics live in <code>tools/practice-topics.js</code>. Link to one topic with <code>practice.html?topic=TOPIC-ID</code>, to the mix with <code>practice.html?mode=mix</code>, or to the mock test with <code>practice.html?mode=test</code>.</p>
+    <p style="margin-top:18px;color:var(--muted);font-size:.92rem">Teachers: topics live in <code>tools/practice-topics.js</code>. Link to one topic with <code>practice.html?topic=TOPIC-ID</code>, to the mix with <code>practice.html?mode=mix&amp;exam=alg2</code>, or to the mock test with <code>practice.html?mode=test&amp;exam=calc</code>.</p>
   </div>
 </main>
 
@@ -152,7 +150,16 @@ for (const [course, list] of Object.entries(groups)) {
 }
 const params = new URLSearchParams(location.search);
 if (TOPICS[params.get("topic")]) $("topic").value = params.get("topic");
-if (params.get("ch")) document.querySelectorAll(".chap").forEach((c) => (c.checked = params.get("ch").split(",").includes(c.value)));
+/* ---------- exam + chapter boxes ---------- */
+for (const [id, e] of Object.entries(EXAMS)) { const o = document.createElement("option"); o.value = id; o.textContent = e.title; $("exam").appendChild(o); }
+if (EXAMS[params.get("exam")]) $("exam").value = params.get("exam");
+function buildChapters(only) {
+  const e = EXAMS[$("exam").value];
+  $("chapBoxes").innerHTML = e.chapters.map(([n, label]) => `<label><input type="checkbox" class="chap" value="${n}" ${!only || only.includes(String(n)) ? "checked" : ""}> ${label}</label>`).join("");
+  $("testTitle").textContent = "Mock Test: " + e.title;
+  }
+buildChapters(params.get("ch") ? params.get("ch").split(",") : null);
+$("exam").onchange = () => { buildChapters(); setMode(mode); };
 
 /* ---------- answer boxes ---------- */
 function renderFields(box, p, prefix) {
@@ -162,6 +169,9 @@ function renderFields(box, p, prefix) {
     if (f.type === "interval") return `<label>${esc(f.label)}<input type="text" class="wide" id="${id}" placeholder="e.g. (-inf, 3] U (5, inf)" spellcheck="false"></label>
       <div class="ivhelp">Use ( ) or [ ], <b>inf</b> for ∞, <b>U</b> for union. Insert:
         <button type="button" data-ins="inf" data-for="${id}">∞</button><button type="button" data-ins="-inf" data-for="${id}">−∞</button><button type="button" data-ins=" U " data-for="${id}">∪</button></div>`;
+    if (f.type === "limit") return `<label>${esc(f.label)}<input type="text" id="${id}" placeholder="number, inf or -inf" spellcheck="false"></label>
+      <div class="ivhelp">A number (fractions OK), or <b>inf</b> / <b>-inf</b> for ±∞. Insert:
+        <button type="button" data-ins="inf" data-for="${id}">∞</button><button type="button" data-ins="-inf" data-for="${id}">−∞</button></div>`;
     return `<label>${esc(f.label)}<input type="text" inputmode="${f.type === "text" ? "numeric" : "decimal"}" id="${id}"></label>`;
   }).join("");
   box.querySelectorAll("[data-ins]").forEach((b) => b.onclick = () => {
@@ -176,7 +186,7 @@ const answerLine = (p) => p.fields.map((f) => `${esc(f.label)} <strong>${esc(ans
 /* ---------- mode ---------- */
 let mode = "practice";
 const chapters = () => [...document.querySelectorAll(".chap:checked")].map((c) => +c.value);
-const pool = () => Object.keys(TOPICS).filter((id) => chapters().includes(TOPICS[id].ch));
+const pool = () => Object.keys(TOPICS).filter((id) => TOPICS[id].ch && (TOPICS[id].exam || "alg2") === $("exam").value && chapters().includes(TOPICS[id].ch));
 
 function setMode(m) {
   mode = m;
@@ -189,7 +199,7 @@ function setMode(m) {
   $("practiceView").hidden = m === "test";
   $("testView").hidden = m !== "test";
   const q = new URLSearchParams();
-  if (m === "practice") q.set("topic", $("topic").value); else q.set("mode", m);
+  if (m === "practice") q.set("topic", $("topic").value); else { q.set("mode", m); q.set("exam", $("exam").value); }
   history.replaceState(null, "", "?" + q);
   if (m === "test") showTestSetup(); else newProblem();
 }
@@ -240,7 +250,6 @@ $("show").onclick = () => {
 $("next").onclick = newProblem;
 $("topic").onchange = () => { history.replaceState(null, "", "?topic=" + $("topic").value); newProblem(); };
 $("reset").onclick = () => { st = { correct: 0, tried: 0, streak: 0, best: 0 }; drawStats(); };
-document.querySelectorAll(".chap").forEach((c) => c.onchange = () => { if (mode === "mix") newProblem(); });
 
 /* ---------- Mock Test ---------- */
 let test = [], ti = 0;

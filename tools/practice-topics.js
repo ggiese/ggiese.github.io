@@ -78,6 +78,14 @@ function tiv(list) {
 const COMPLEX_FIELDS = (a, b) => [{ label: "Real part a =", answer: a }, { label: "Imaginary part b =", answer: b }];
 
 const TR = "Advanced Algebra · Test Review (Ch. 1–3, 5.1–5.4)";
+const CF = "Calculus · Final Review (Ch. 1–3, 5, 8.7)";
+
+/* Exams for Review Mix and Mock Test. A topic joins an exam with
+   exam: "calc" and ch: N  (topics with only ch: N belong to "alg2"). */
+const EXAMS = {
+  alg2: { title: "Advanced Algebra Test: Ch. 1–3 & 5.1–5.4", chapters: [[1, "Ch. 1"], [2, "Ch. 2"], [3, "Ch. 3"], [5, "5.1–5.4"]] },
+  calc: { title: "Calculus Final: Ch. 1–3, 5 & 8.7", chapters: [[1, "Ch. 1 Limits"], [2, "Ch. 2 Derivatives"], [3, "Ch. 3 Applications"], [5, "Ch. 5 Log/Exp/Inverse"], [8, "8.7 L'Hôpital"]] },
+};
 
 const TOPICS = {
 
@@ -649,21 +657,496 @@ const TOPICS = {
   }},
 
   /* =======================================================
-     Calculus
+     Calculus — Final Review
+     (Larson, Calculus: 1.1–1.5, 2.1–2.6, 3.1–3.8,
+      5.1 & 5.3–5.6 derivatives, 8.7 L'Hôpital's Rule)
      ======================================================= */
-  "power-rule": { course: "Calculus", name: "Power rule derivatives", gen() {
+
+  /* ---------- Chapter 1: Limits ---------- */
+
+  "limits-analytic": { course: CF, exam: "calc", ch: 1, name: "1.3 Evaluating limits analytically", gen() {
+    const kind = pick(["sub", "factor", "factor", "cube", "rational", "trig", "trig"]);
+    if (kind === "sub") {
+      let a, b, c, d, e, t; do { a = RNZ(-3, 3); b = R(-6, 6); c = R(-9, 9); d = RNZ(-3, 3); e = R(-9, 9); t = R(-4, 4); } while (d * t + e === 0);
+      const N = a * t * t + b * t + c, D = d * t + e;
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${t}} \\frac{${poly([a, b, c])}}{${poly([d, e])}}\\).`,
+        fields: [{ label: "Limit =", answer: N / D, type: "limit" }],
+        explain: `The denominator isn't 0 at \\(x = ${t}\\), so use direct substitution: \\(\\dfrac{${N}}{${D}} = ${tnum(N / D)}\\).` };
+    }
+    if (kind === "factor") {
+      let a, b, c; do { a = R(-6, 6); b = R(-6, 6); c = R(-6, 6); } while (a === b || a === c || b === c);
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${a}} \\frac{${poly([1, -(a + b), a * b])}}{${poly([1, -(a + c), a * c])}}\\).`,
+        fields: [{ label: "Limit =", answer: (a - b) / (a - c), type: "limit" }],
+        explain: `Substitution gives \\(\\tfrac{0}{0}\\). Factor and cancel: \\(\\dfrac{(${xm(a)})(${xm(b)})}{(${xm(a)})(${xm(c)})} = \\dfrac{${xm(b)}}{${xm(c)}}\\). Now substitute: \\(\\dfrac{${a - b}}{${a - c}} = ${tnum((a - b) / (a - c))}\\).` };
+    }
+    if (kind === "cube") {
+      const a = RNZ(-3, 3), c3 = a ** 3;
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${a}} \\frac{x^3 ${sgn(-c3)}}{${xm(a)}}\\).`,
+        fields: [{ label: "Limit =", answer: 3 * a * a, type: "limit" }],
+        explain: `Difference/sum of cubes: \\(x^3 ${sgn(-c3)} = (${xm(a)})(${poly([1, a, a * a])})\\). Cancel \\(${xm(a)}\\) and substitute: \\(${par(a)}^2 + ${par(a)}\\cdot${par(a)} + ${par(a)}^2 = ${3 * a * a}\\).` };
+    }
+    if (kind === "rational") {
+      const q = R(1, 5), c = R(-5, 5), p = q * q - c;
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${c}} \\frac{\\sqrt{${poly([1, p])}} - ${q}}{${xm(c)}}\\).`,
+        fields: [{ label: "Limit =", answer: 1 / (2 * q), type: "limit" }],
+        explain: `Rationalize: multiply top and bottom by \\(\\sqrt{${poly([1, p])}} + ${q}\\). The numerator becomes \\((${poly([1, p])}) - ${q * q} = ${xm(c)}\\), which cancels. Left with \\(\\dfrac{1}{\\sqrt{${poly([1, p])}} + ${q}} \\to \\dfrac{1}{${q} + ${q}} = ${frac(1, 2 * q)}\\).` };
+    }
+    const k = R(2, 9), m = R(2, 9), t = pick(["sinx", "sinsin", "tan", "cos"]);
+    if (t === "cos") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 0} \\frac{1 - \\cos ${k}x}{x}\\).`,
+      fields: [{ label: "Limit =", answer: 0, type: "limit" }],
+      explain: `Use \\(\\displaystyle\\lim_{\\theta\\to0}\\frac{1-\\cos\\theta}{\\theta} = 0\\): \\(\\dfrac{1 - \\cos ${k}x}{x} = ${k}\\cdot\\dfrac{1 - \\cos ${k}x}{${k}x} \\to ${k}\\cdot 0 = 0\\).` };
+    const top = t === "tan" ? `\\tan ${k}x` : `\\sin ${k}x`, bot = t === "sinsin" ? `\\sin ${m}x` : `${m}x`;
+    return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 0} \\frac{${top}}{${bot}}\\).`,
+      fields: [{ label: "Limit =", answer: k / m, type: "limit" }],
+      explain: `Use \\(\\displaystyle\\lim_{\\theta\\to0}\\frac{\\sin\\theta}{\\theta} = 1\\)${t === "tan" ? " (and \\(\\cos 0 = 1\\))" : ""}. Rewrite as \\(\\dfrac{${k}}{${m}}\\cdot\\dfrac{${top}}{${k}x}${t === "sinsin" ? `\\cdot\\dfrac{${m}x}{${bot}}` : ""} \\to \\dfrac{${k}}{${m}}\\cdot 1 = ${frac(k, m)}\\).` };
+  }},
+
+  continuity: { course: CF, exam: "calc", ch: 1, name: "1.4 Continuity & one-sided limits", gen() {
+    const kind = pick(["param", "onesided", "type"]);
+    if (kind === "param") {
+      const p = RNZ(-3, 3), a = RNZ(-5, 5), b = R(-9, 9), k = RNZ(-4, 4), c = a * p + b - k * p * p;
+      return { prompt: `Find the value of \\(k\\) that makes \\(f\\) continuous everywhere: \\[f(x) = \\begin{cases} ${poly([a, b])}, & x < ${p} \\\\ kx^2${c ? " " + sgn(c) : ""}, & x \\ge ${p} \\end{cases}\\]`,
+        fields: [{ label: "k =", answer: k }],
+        explain: `The two pieces must meet at \\(x = ${p}\\): \\(${a}(${p}) ${sgn(b)} = k(${p})^2${c ? " " + sgn(c) : ""}\\), so \\(${a * p + b} = ${p * p}k${c ? " " + sgn(c) : ""}\\) and \\(k = ${k}\\).` };
+    }
+    if (kind === "onesided") {
+      const p = R(-3, 3), a = RNZ(-4, 4), b = R(-6, 6), c = RNZ(-2, 2), d = R(-6, 6);
+      const L = a * p + b, Rr = c * p * p + d;
+      return { prompt: `\\[f(x) = \\begin{cases} ${poly([a, b])}, & x < ${p} \\\\ ${poly([c, 0, d])}, & x \\ge ${p} \\end{cases}\\] Find the one-sided limits at \\(x = ${p}\\). Is \\(f\\) continuous at \\(x = ${p}\\)?`,
+        fields: [{ label: `Limit from the left =`, answer: L }, { label: `Limit from the right =`, answer: Rr }, { label: "Continuous?", answer: L === Rr ? "Yes" : "No", type: "choice", options: ["Yes", "No"] }],
+        explain: `Left: use \\(${poly([a, b])}\\) → \\(${L}\\). Right: use \\(${poly([c, 0, d])}\\) → \\(${Rr}\\). ${L === Rr ? `They match and equal \\(f(${p}) = ${Rr}\\), so \\(f\\) is continuous.` : "They are different, so the limit doesn't exist and \\(f\\) is not continuous (a jump)."}` };
+    }
+    let a, b, c; do { a = R(-5, 5); b = R(-5, 5); c = R(-5, 5); } while (a === b || a === c || b === c);
+    const at = pick([a, c]), OPT = ["Removable", "Nonremovable (vertical asymptote)"];
+    return { prompt: `\\(f(x) = \\dfrac{${poly([1, -(a + b), a * b])}}{${poly([1, -(a + c), a * c])}}\\). What kind of discontinuity does \\(f\\) have at \\(x = ${at}\\)?`,
+      fields: [{ label: "Discontinuity", answer: at === a ? OPT[0] : OPT[1], type: "choice", options: OPT }],
+      explain: `Factor: \\(\\dfrac{(${xm(a)})(${xm(b)})}{(${xm(a)})(${xm(c)})}\\). The factor \\(${xm(a)}\\) cancels, so \\(x = ${a}\\) is a <strong>removable</strong> discontinuity (a hole). The factor \\(${xm(c)}\\) stays in the denominator, so \\(x = ${c}\\) is <strong>nonremovable</strong> (a vertical asymptote).` };
+  }},
+
+  "infinite-limits": { course: CF, exam: "calc", ch: 1, name: "1.5 Infinite limits", gen() {
+    let a, b; do { a = R(-5, 5); b = R(-6, 6); } while (a + b === 0);
+    const n = pick([1, 1, 2, 3]), side = pick(["+", "-"]);
+    const sNum = Math.sign(a + b), sDen = side === "+" ? 1 : (n % 2 ? -1 : 1), ans = sNum * sDen > 0 ? INF : -INF;
+    const den = n === 1 ? xm(a) : `(${xm(a)})^{${n}}`;
+    return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${a}^{${side}}} \\frac{${poly([1, b])}}{${den}}\\). (Type <b>inf</b> for \\(\\infty\\) or <b>-inf</b> for \\(-\\infty\\).)`,
+      fields: [{ label: "Limit =", answer: ans, type: "limit" }],
+      explain: `As \\(x \\to ${a}^{${side}}\\) the numerator approaches \\(${a + b}\\) (${sNum > 0 ? "positive" : "negative"}) and the denominator approaches 0 through ${sDen > 0 ? "positive" : "negative"} values${n % 2 === 0 ? " (an even power is never negative)" : ` (\\(x ${side === "+" ? ">" : "<"} ${a}\\))`}. ${sNum > 0 ? "Positive" : "Negative"} ÷ small ${sDen > 0 ? "positive" : "negative"} → \\(${ans > 0 ? "\\infty" : "-\\infty"}\\).` };
+  }},
+
+  /* ---------- Chapter 2: Differentiation ---------- */
+
+  "tangent-line": { course: CF, exam: "calc", ch: 2, name: "2.1 Equation of the tangent line", gen() {
+    const cubic = Math.random() < 0.4;
+    const cs = cubic ? [RNZ(-2, 2), R(-3, 3), R(-5, 5), R(-9, 9)] : [RNZ(-4, 4), R(-8, 8), R(-9, 9)];
+    const f = (x) => cs.reduce((s, c) => s * x + c, 0);
+    const dcs = cs.slice(0, -1).map((c, i) => c * (cs.length - 1 - i)), df = (x) => dcs.reduce((s, c) => s * x + c, 0);
+    const t = R(-3, 3), m = df(t), y0 = f(t), b = y0 - m * t;
+    return { prompt: `Find the equation of the tangent line to \\(f(x) = ${poly(cs)}\\) at \\(x = ${t}\\). Write it as \\(y = mx + b\\).`,
+      fields: [{ label: "m =", answer: m }, { label: "b =", answer: b }],
+      explain: `Point: \\(f(${t}) = ${y0}\\). Slope: \\(f'(x) = ${poly(dcs)}\\), so \\(m = f'(${t}) = ${m}\\). Point-slope: \\(y - ${par(y0)} = ${m}(x - ${par(t)})\\), so \\(b = ${y0} - (${m})(${t}) = ${b}\\).` };
+  }},
+
+  "derivative-rules": { course: CF, exam: "calc", ch: 2, name: "2.2 Basic rules: powers, trig, velocity", gen() {
+    const kind = pick(["powers", "powers", "trig", "velocity"]);
+    if (kind === "powers") {
+      const s = R(1, 2), t = s * s, a = RNZ(-4, 4), n = R(2, 4), b = RNZ(-8, 8), m = R(1, 2), c = RNZ(-6, 6);
+      const ans = a * n * t ** (n - 1) - (b * m) / t ** (m + 1) + c / (2 * s);
+      const tex = `${term(a, `x^{${n}}`)} ${b < 0 ? "-" : "+"} \\dfrac{${Math.abs(b)}}{x${m > 1 ? `^{${m}}` : ""}} ${c < 0 ? "-" : "+"} ${Math.abs(c) === 1 ? "" : Math.abs(c)}\\sqrt{x}`;
+      return { prompt: `Let \\(f(x) = ${tex}\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: ans }],
+        explain: `Rewrite with exponents: \\(${term(a, `x^{${n}}`)} ${sgn(b)}x^{-${m}} ${sgn(c)}x^{1/2}\\). Power rule: \\(f'(x) = ${a * n}x^{${n - 1}} ${sgn(-b * m)}x^{-${m + 1}} ${c < 0 ? "-" : "+"} ${frac(Math.abs(c), 2)}x^{-1/2}\\). At \\(x = ${t}\\): \\(${a * n * t ** (n - 1)} ${sgn(-b * m)}\\cdot\\tfrac{1}{${t ** (m + 1)}} ${c < 0 ? "-" : "+"} ${frac(Math.abs(c), 2)}\\cdot\\tfrac{1}{${s}} = ${tnum(ans)}\\).` };
+    }
+    if (kind === "trig") {
+      const a = RNZ(-6, 6), b = RNZ(-6, 6), i = R(0, 3), X = ["0", "\\tfrac{\\pi}{2}", "\\pi", "\\tfrac{3\\pi}{2}"][i];
+      const S = [0, 1, 0, -1][i], C = [1, 0, -1, 0][i], ans = a * C - b * S;
+      return { prompt: `Let \\(f(x) = ${term(a, "\\sin x")} ${b < 0 ? "-" : "+"} ${term(Math.abs(b), "\\cos x")}\\). Find \\(f'\\left(${X}\\right)\\).`,
+        fields: [{ label: "f′ =", answer: ans }],
+        explain: `\\(f'(x) = ${term(a, "\\cos x")} ${-b < 0 ? "-" : "+"} ${term(Math.abs(b), "\\sin x")}\\). At \\(x = ${X}\\): \\(\\cos = ${C}\\), \\(\\sin = ${S}\\), so \\(f' = ${a}(${C}) ${sgn(-b)}(${S}) = ${ans}\\).` };
+    }
+    const v0 = R(2, 12) * 8, s0 = R(0, 30) * 10, t1 = R(1, 5), v = -32 * t1 + v0;
+    return { prompt: `A ball's height in feet is \\(s(t) = -16t^2 + ${v0}t${s0 ? ` + ${s0}` : ""}\\). Find its velocity at \\(t = ${t1}\\) seconds.`,
+      fields: [{ label: "v (ft/s) =", answer: v }],
+      explain: `Velocity is the derivative: \\(v(t) = s'(t) = -32t + ${v0}\\). So \\(v(${t1}) = -32(${t1}) + ${v0} = ${v}\\) ft/s${v < 0 ? " (negative means it's falling)" : ""}.` };
+  }},
+
+  "product-quotient": { course: CF, exam: "calc", ch: 2, name: "2.3 Product & quotient rules; higher derivatives", gen() {
+    const kind = pick(["product", "quotient", "second"]);
+    if (kind === "product") {
+      const a = RNZ(-4, 4), b = R(-6, 6), c = RNZ(-3, 3), d = R(-6, 6), t = R(-3, 3);
+      const ans = a * (c * t * t + d) + (a * t + b) * 2 * c * t;
+      return { prompt: `Let \\(f(x) = (${poly([a, b])})(${poly([c, 0, d])})\\). Use the product rule to find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: ans }],
+        explain: `\\(f' = u'v + uv'\\) with \\(u = ${poly([a, b])}\\), \\(v = ${poly([c, 0, d])}\\): \\(f'(x) = ${a}(${poly([c, 0, d])}) + (${poly([a, b])})(${poly([2 * c, 0])})\\). At \\(x = ${t}\\): \\(${a}(${c * t * t + d}) + (${a * t + b})(${2 * c * t}) = ${ans}\\).` };
+    }
+    if (kind === "quotient") {
+      let a, b, c, d, t; do { a = RNZ(-5, 5); b = R(-9, 9); c = RNZ(-4, 4); d = R(-9, 9); t = R(-3, 3); } while (c * t + d === 0 || a * d - b * c === 0);
+      const D = c * t + d, ans = (a * d - b * c) / (D * D);
+      return { prompt: `Let \\(f(x) = \\dfrac{${poly([a, b])}}{${poly([c, d])}}\\). Use the quotient rule to find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: ans }],
+        explain: `\\(f'(x) = \\dfrac{${a}(${poly([c, d])}) - (${poly([a, b])})(${c})}{(${poly([c, d])})^2} = \\dfrac{${a * d - b * c}}{(${poly([c, d])})^2}\\). At \\(x = ${t}\\): \\(\\dfrac{${a * d - b * c}}{${D}^2} = ${tnum(ans)}\\).` };
+    }
+    const cs = [RNZ(-3, 3), R(-5, 5), R(-6, 6), R(-9, 9), R(-9, 9)], t = R(-2, 2);
+    const d2 = [12 * cs[0], 6 * cs[1], 2 * cs[2]], ans = d2[0] * t * t + d2[1] * t + d2[2];
+    return { prompt: `Let \\(f(x) = ${poly(cs)}\\). Find \\(f''(${t})\\).`,
+      fields: [{ label: `f''(${t}) =`, answer: ans }],
+      explain: `\\(f'(x) = ${poly([4 * cs[0], 3 * cs[1], 2 * cs[2], cs[3]])}\\), so \\(f''(x) = ${poly(d2)}\\) and \\(f''(${t}) = ${ans}\\).` };
+  }},
+
+  "chain-rule": { course: CF, exam: "calc", ch: 2, name: "2.4 The chain rule", gen() {
+    const kind = pick(["power", "sqrt", "trig", "table"]);
+    if (kind === "power") {
+      let a, b, t, n; do { a = RNZ(-3, 3); b = R(-5, 5); t = R(-2, 2); n = R(2, 5); } while (Math.abs(a * t + b) > 3);
+      const u = a * t + b, ans = n * u ** (n - 1) * a;
+      return { prompt: `Let \\(f(x) = (${poly([a, b])})^{${n}}\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: ans }],
+        explain: `Chain rule: \\(f'(x) = ${n}(${poly([a, b])})^{${n - 1}}\\cdot ${par(a)}\\). At \\(x = ${t}\\): \\(${n}(${u})^{${n - 1}}(${a}) = ${ans}\\).` };
+    }
+    if (kind === "sqrt") {
+      const [p, q, r] = pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]]), t = pick([p, -p, q, -q]), c = r * r - t * t;
+      return { prompt: `Let \\(f(x) = \\sqrt{x^2 + ${c}}\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: t / r }],
+        explain: `\\(f(x) = (x^2 + ${c})^{1/2}\\), so \\(f'(x) = \\tfrac{1}{2}(x^2 + ${c})^{-1/2}\\cdot 2x = \\dfrac{x}{\\sqrt{x^2 + ${c}}}\\). At \\(x = ${t}\\): \\(\\dfrac{${t}}{\\sqrt{${r * r}}} = ${frac(t, r)}\\).` };
+    }
+    if (kind === "trig") {
+      const k = R(2, 6), a = RNZ(-4, 4);
+      return { prompt: `Let \\(f(x) = ${term(a, `\\sin(${k}x)`)}\\). Find \\(f'\\left(\\tfrac{\\pi}{${k}}\\right)\\).`,
+        fields: [{ label: "f′ =", answer: -a * k }],
+        explain: `\\(f'(x) = ${a}\\cos(${k}x)\\cdot ${k} = ${a * k}\\cos(${k}x)\\). At \\(x = \\tfrac{\\pi}{${k}}\\): \\(${a * k}\\cos(\\pi) = ${a * k}(-1) = ${-a * k}\\).` };
+    }
+    const x0 = R(-3, 3), g0 = R(-5, 5), gp = RNZ(-5, 5), fp = RNZ(-6, 6), fdecoy = RNZ(-6, 6), gdecoy = R(-6, 6);
+    return { prompt: `Let \\(h(x) = f(g(x))\\). You know \\(g(${x0}) = ${g0}\\), \\(g'(${x0}) = ${gp}\\), \\(f'(${g0}) = ${fp}\\), \\(f'(${x0}) = ${fdecoy}\\) and \\(f(${g0}) = ${gdecoy}\\). Find \\(h'(${x0})\\).`,
+      fields: [{ label: `h'(${x0}) =`, answer: fp * gp }],
+      explain: `Chain rule: \\(h'(x) = f'(g(x))\\cdot g'(x)\\). So \\(h'(${x0}) = f'(g(${x0}))\\cdot g'(${x0}) = f'(${g0})\\cdot ${par(gp)} = ${fp}\\cdot${par(gp)} = ${fp * gp}\\). (The values \\(f'(${x0})\\) and \\(f(${g0})\\) aren't needed.)` };
+  }},
+
+  implicit: { course: CF, exam: "calc", ch: 2, name: "2.5 Implicit differentiation", gen() {
+    let a, x0, y0; do { a = R(-3, 3); x0 = RNZ(-4, 4); y0 = RNZ(-4, 4); } while (a * x0 + 2 * y0 === 0);
+    const c = x0 * x0 + a * x0 * y0 + y0 * y0, num = -(2 * x0 + a * y0), den = a * x0 + 2 * y0;
+    const eq = a === 0 ? `x^2 + y^2 = ${c}` : `x^2 ${a < 0 ? "-" : "+"} ${term(Math.abs(a), "xy")} + y^2 = ${c}`;
+    return { prompt: `Find \\(\\dfrac{dy}{dx}\\) for \\(${eq}\\) at the point \\((${x0},\\ ${y0})\\).`,
+      fields: [{ label: "dy/dx =", answer: num / den }],
+      explain: `Differentiate both sides with respect to \\(x\\): \\(2x${a ? ` ${a < 0 ? "-" : "+"} ${Math.abs(a) === 1 ? "" : Math.abs(a)}\\left(y + x\\dfrac{dy}{dx}\\right)` : ""} + 2y\\dfrac{dy}{dx} = 0\\). Solve: \\(\\dfrac{dy}{dx} = -\\dfrac{2x ${a ? `${a < 0 ? "-" : "+"} ${term(Math.abs(a), "y")}` : ""}}{${a ? `${term(a, "x")} + ` : ""}2y}\\). At \\((${x0},\\ ${y0})\\): \\(\\dfrac{${num}}{${den}} = ${tnum(num / den)}\\).` };
+  }},
+
+  "related-rates": { course: CF, exam: "calc", ch: 2, name: "2.6 Related rates", gen() {
+    const kind = pick(["circle", "sphere", "ladder", "square"]);
+    if (kind === "circle") {
+      const r = R(2, 20), dr = R(1, 6);
+      return { prompt: `A circular ripple's radius grows at ${dr} cm/s. How fast is the area increasing when the radius is ${r} cm? Give the answer as a multiple of \\(\\pi\\).`,
+        fields: [{ label: "dA/dt = ___ π  (enter the number)", answer: 2 * r * dr }],
+        explain: `\\(A = \\pi r^2\\), so \\(\\dfrac{dA}{dt} = 2\\pi r\\dfrac{dr}{dt} = 2\\pi(${r})(${dr}) = ${2 * r * dr}\\pi\\) cm²/s.` };
+    }
+    if (kind === "sphere") {
+      const r = R(1, 6), k = R(1, 12) * 4;
+      return { prompt: `Air is pumped into a spherical balloon at \\(${k}\\pi\\) cubic inches per second. How fast is the radius increasing when the radius is ${r} inches?`,
+        fields: [{ label: "dr/dt (in/s) =", answer: k / (4 * r * r) }],
+        explain: `\\(V = \\tfrac{4}{3}\\pi r^3\\), so \\(\\dfrac{dV}{dt} = 4\\pi r^2\\dfrac{dr}{dt}\\). Then \\(${k}\\pi = 4\\pi(${r})^2\\dfrac{dr}{dt}\\), so \\(\\dfrac{dr}{dt} = \\dfrac{${k}}{${4 * r * r}} = ${frac(k, 4 * r * r)}\\) in/s.` };
+    }
+    if (kind === "ladder") {
+      const [p, q, L] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [12, 16, 20]]), [x, y] = pick([[p, q], [q, p]]), v = R(1, 4);
+      return { prompt: `A ${L}-foot ladder leans against a wall. The bottom slides away from the wall at ${v} ft/s. How fast is the top sliding down the wall when the bottom is ${x} ft from the wall? (Enter \\(dy/dt\\), which is negative.)`,
+        fields: [{ label: "dy/dt (ft/s) =", answer: -x * v / y }],
+        explain: `\\(x^2 + y^2 = ${L * L}\\). When \\(x = ${x}\\), \\(y = ${y}\\). Differentiate: \\(2x\\dfrac{dx}{dt} + 2y\\dfrac{dy}{dt} = 0\\), so \\(\\dfrac{dy}{dt} = -\\dfrac{x}{y}\\dfrac{dx}{dt} = -\\dfrac{${x}}{${y}}(${v}) = ${tnum(-x * v / y)}\\) ft/s.` };
+    }
+    const s = R(2, 15), ds = R(1, 5);
+    return { prompt: `Each side of a square grows at ${ds} in/min. How fast is the area growing when each side is ${s} inches?`,
+      fields: [{ label: "dA/dt (in²/min) =", answer: 2 * s * ds }],
+      explain: `\\(A = s^2\\), so \\(\\dfrac{dA}{dt} = 2s\\dfrac{ds}{dt} = 2(${s})(${ds}) = ${2 * s * ds}\\) in²/min.` };
+  }},
+
+  /* ---------- Chapter 3: Applications of Differentiation ---------- */
+
+  "extrema-interval": { course: CF, exam: "calc", ch: 3, name: "3.1 Extrema on a closed interval", gen() {
+    let p, q; do { p = R(-3, 3); q = R(-3, 3); } while (p === q || (p + q) % 2 !== 0);
+    const k = pick([1, -1]), c = R(-6, 6);
+    const cs = [k, -k * 3 * (p + q) / 2, k * 3 * p * q, c], f = (x) => cs.reduce((s, v) => s * x + v, 0);
+    const lo = Math.min(p, q) - R(0, 2), hi = Math.max(p, q) + R(0, 2);
+    const pts = [...new Set([lo, p, q, hi])].sort((x, y) => x - y), vals = pts.map(f);
+    const mx = Math.max(...vals), mn = Math.min(...vals);
+    if (Math.random() < 0.4) return { prompt: `Find the critical numbers of \\(f(x) = ${poly(cs)}\\). Enter them in either order.`,
+      fields: [{ label: "x =", answer: p, group: "c" }, { label: "x =", answer: q, group: "c" }],
+      explain: `\\(f'(x) = ${poly([3 * k, -3 * k * (p + q), 3 * k * p * q])} = ${3 * k}(${xm(p)})(${xm(q)})\\). Set it equal to 0: \\(x = ${p}\\) or \\(x = ${q}\\).` };
+    return { prompt: `Find the absolute maximum and minimum values of \\(f(x) = ${poly(cs)}\\) on \\([${lo},\\ ${hi}]\\).`,
+      fields: [{ label: "Absolute max value =", answer: mx }, { label: "Absolute min value =", answer: mn }],
+      explain: `\\(f'(x) = ${3 * k}(${xm(p)})(${xm(q)})\\), so the critical numbers are ${p} and ${q}. Evaluate at the critical numbers and the endpoints: ${pts.map((x, i) => `\\(f(${x}) = ${vals[i]}\\)`).join(", ")}. Largest: ${mx}. Smallest: ${mn}.` };
+  }},
+
+  mvt: { course: CF, exam: "calc", ch: 3, name: "3.2 Rolle's Theorem & the Mean Value Theorem", gen() {
+    const kind = pick(["quad", "quad", "recip", "sqrt"]);
+    if (kind === "quad") {
+      const A = RNZ(-3, 3), B = R(-6, 6), C = R(-9, 9), a = R(-4, 2), b = a + R(1, 5);
+      return { prompt: `Find the value of \\(c\\) guaranteed by the Mean Value Theorem for \\(f(x) = ${poly([A, B, C])}\\) on \\([${a},\\ ${b}]\\).`,
+        fields: [{ label: "c =", answer: (a + b) / 2 }],
+        explain: `Average rate of change: \\(\\dfrac{f(${b}) - f(${a})}{${b} - ${par(a)}} = ${A * (a + b) + B}\\). Set \\(f'(c) = ${2 * A}c ${sgn(B)} = ${A * (a + b) + B}\\), so \\(c = ${tnum((a + b) / 2)}\\). (For a quadratic, \\(c\\) is always the midpoint.)` };
+    }
+    if (kind === "recip") {
+      const [a, b] = pick([[1, 4], [1, 9], [4, 9], [2, 8], [1, 16], [4, 16], [3, 12], [9, 16]]), k = RNZ(-6, 6);
+      return { prompt: `Find the value of \\(c\\) guaranteed by the Mean Value Theorem for \\(f(x) = \\dfrac{${k}}{x}\\) on \\([${a},\\ ${b}]\\).`,
+        fields: [{ label: "c =", answer: Math.sqrt(a * b) }],
+        explain: `Average rate: \\(\\dfrac{\\frac{${k}}{${b}} - \\frac{${k}}{${a}}}{${b - a}} = -\\dfrac{${k}}{${a * b}}\\). And \\(f'(c) = -\\dfrac{${k}}{c^2}\\). So \\(c^2 = ${a * b}\\) and \\(c = ${Math.sqrt(a * b)}\\) (in the interval).` };
+    }
+    const [sa, sb] = pick([[0, 2], [1, 3], [0, 4], [1, 5], [2, 4], [1, 2], [0, 1]]), a = sa * sa, b = sb * sb, c = ((sa + sb) / 2) ** 2;
+    return { prompt: `Find the value of \\(c\\) guaranteed by the Mean Value Theorem for \\(f(x) = \\sqrt{x}\\) on \\([${a},\\ ${b}]\\).`,
+      fields: [{ label: "c =", answer: c }],
+      explain: `Average rate: \\(\\dfrac{${sb} - ${sa}}{${b} - ${a}} = ${frac(sb - sa, b - a)}\\). Set \\(f'(c) = \\dfrac{1}{2\\sqrt{c}} = ${frac(sb - sa, b - a)}\\), so \\(\\sqrt{c} = ${tnum((sa + sb) / 2)}\\) and \\(c = ${tnum(c)}\\).` };
+  }},
+
+  "increasing-decreasing": { course: CF, exam: "calc", ch: 3, name: "3.3 Increasing/decreasing & First Derivative Test", gen() {
+    let p, q; do { p = R(-4, 3); q = R(-3, 4); } while (p >= q || (p + q) % 2 !== 0);
+    const k = pick([1, -1, 2]), c = R(-6, 6), cs = [k, -k * 3 * (p + q) / 2, k * 3 * p * q, c];
+    const up = [[-INF, false, p, false], [q, false, INF, false]], down = [[p, false, q, false]];
+    const askInc = Math.random() < 0.5, maxAt = k > 0 ? p : q, minAt = k > 0 ? q : p;
+    return { prompt: `For \\(f(x) = ${poly(cs)}\\), find the open interval(s) where \\(f\\) is ${askInc ? "increasing" : "decreasing"}, and the \\(x\\)-value of the relative ${askInc ? "maximum" : "minimum"}.`,
+      fields: [{ label: askInc ? "Increasing on" : "Decreasing on", answer: (askInc === k > 0) ? up : down, type: "interval" },
+               { label: `Relative ${askInc ? "max" : "min"} at x =`, answer: askInc ? maxAt : minAt }],
+      explain: `\\(f'(x) = ${3 * k}(${xm(p)})(${xm(q)})\\), so the critical numbers are ${p} and ${q}. Test the sign of \\(f'\\): it is ${k > 0 ? "positive" : "negative"} on \\((-\\infty, ${p})\\), ${k > 0 ? "negative" : "positive"} on \\((${p}, ${q})\\), and ${k > 0 ? "positive" : "negative"} on \\((${q}, \\infty)\\). Increasing where \\(f' > 0\\), decreasing where \\(f' < 0\\). \\(f'\\) changes from + to − at \\(x = ${maxAt}\\) (relative max) and from − to + at \\(x = ${minAt}\\) (relative min).` };
+  }},
+
+  concavity: { course: CF, exam: "calc", ch: 3, name: "3.4 Concavity & the Second Derivative Test", gen() {
+    const kind = pick(["cubic", "quartic", "test"]);
+    if (kind === "cubic") {
+      const a = pick([1, -1, 2, -2]), m = R(-4, 4), b = -3 * a * m, c = R(-9, 9), d = R(-9, 9);
+      const upIv = a > 0 ? [[m, false, INF, false]] : [[-INF, false, m, false]];
+      return { prompt: `For \\(f(x) = ${poly([a, b, c, d])}\\), find the \\(x\\)-coordinate of the point of inflection and the interval where \\(f\\) is concave up.`,
+        fields: [{ label: "Inflection at x =", answer: m }, { label: "Concave up on", answer: upIv, type: "interval" }],
+        explain: `\\(f'(x) = ${poly([3 * a, 2 * b, c])}\\), \\(f''(x) = ${poly([6 * a, 2 * b])} = ${6 * a}(${xm(m)})\\). \\(f'' = 0\\) at \\(x = ${m}\\) and changes sign there. \\(f'' > 0\\) when \\(x ${a > 0 ? ">" : "<"} ${m}\\), so concave up on \\(${tiv(upIv)}\\).` };
+    }
+    if (kind === "quartic") {
+      const s = R(1, 3), c = R(-9, 9), cs = [1, 0, -6 * s * s, 0, c];
+      return { prompt: `For \\(f(x) = ${poly(cs)}\\), find both inflection \\(x\\)-values (either order) and the interval where \\(f\\) is concave down.`,
+        fields: [{ label: "x =", answer: -s, group: "i" }, { label: "x =", answer: s, group: "i" }, { label: "Concave down on", answer: [[-s, false, s, false]], type: "interval" }],
+        explain: `\\(f''(x) = 12x^2 - ${12 * s * s} = 12(x^2 - ${s * s})\\), which is 0 at \\(x = \\pm ${s}\\) and negative between them. Concave down on \\((${-s}, ${s})\\).` };
+    }
+    let p, q; do { p = R(-4, 3); q = R(-3, 4); } while (p >= q || (p + q) % 2 !== 0);
+    const k = pick([1, -1]), cs = [k, -k * 3 * (p + q) / 2, k * 3 * p * q, R(-6, 6)], at = pick([p, q]);
+    const f2 = 6 * k * at - 3 * k * (p + q), OPT = ["Relative maximum", "Relative minimum"];
+    return { prompt: `\\(x = ${at}\\) is a critical number of \\(f(x) = ${poly(cs)}\\). Find \\(f''(${at})\\) and use the Second Derivative Test.`,
+      fields: [{ label: `f''(${at}) =`, answer: f2 }, { label: `At x = ${at}, f has a`, answer: f2 < 0 ? OPT[0] : OPT[1], type: "choice", options: OPT }],
+      explain: `\\(f''(x) = ${poly([6 * k, -3 * k * (p + q)])}\\), so \\(f''(${at}) = ${f2}\\). ${f2 < 0 ? "Negative means concave down, so it's a <strong>relative maximum</strong>." : "Positive means concave up, so it's a <strong>relative minimum</strong>."}` };
+  }},
+
+  "limits-infinity": { course: CF, exam: "calc", ch: 3, name: "3.5 Limits at infinity", gen() {
+    const toward = pick(["\\infty", "-\\infty"]), neg = toward === "-\\infty";
+    if (Math.random() < 0.25) {
+      const s = R(1, 4), c = R(1, 9), p = RNZ(-5, 5), q = R(-9, 9), ans = (neg ? -s : s) / p;
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${toward}} \\frac{\\sqrt{${s * s}x^2 + ${c}}}{${poly([p, q])}}\\).`,
+        fields: [{ label: "Limit =", answer: ans, type: "limit" }],
+        explain: `Divide top and bottom by \\(|x| = \\sqrt{x^2}\\)${neg ? ", and for \\(x < 0\\), \\(|x| = -x\\)" : ""}. The top approaches \\(\\sqrt{${s * s}} = ${s}\\) and the bottom approaches \\(${neg ? -p : p}\\). Limit: \\(${tnum(ans)}\\).` };
+    }
+    const n = R(1, 3), m = R(1, 3), a = RNZ(-6, 6), b = RNZ(-6, 6);
+    const top = [a, ...Array.from({ length: n }, () => R(-9, 9))], bot = [b, ...Array.from({ length: m }, () => R(-9, 9))];
+    let ans, why;
+    if (n < m) { ans = 0; why = "The degree of the numerator is smaller, so the limit is 0."; }
+    else if (n === m) { ans = a / b; why = `The degrees are equal, so the limit is the ratio of the leading coefficients: \\(${frac(a, b)}\\).`; }
+    else { const sg = Math.sign(a / b) * (neg && (n - m) % 2 ? -1 : 1); ans = sg > 0 ? INF : -INF; why = `The numerator's degree is bigger, so the quotient behaves like \\(${cf(a / b)}x${n - m > 1 ? `^{${n - m}}` : ""}\\), which goes to \\(${sg > 0 ? "\\infty" : "-\\infty"}\\).`; }
+    return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${toward}} \\frac{${poly(top)}}{${poly(bot)}}\\). (Type <b>inf</b> or <b>-inf</b> if needed.)`,
+      fields: [{ label: "Limit =", answer: ans, type: "limit" }], explain: why };
+  }},
+
+  "curve-asymptotes": { course: CF, exam: "calc", ch: 3, name: "3.6 Asymptotes & holes (curve sketching)", gen() {
+    return TOPICS["rational-functions"].gen();
+  }},
+
+  optimization: { course: CF, exam: "calc", ch: 3, name: "3.7 Optimization", gen() {
+    const kind = pick(["river", "box", "sum", "product"]);
+    if (kind === "river") {
+      const F = R(10, 60) * 4;
+      return { prompt: `A farmer has ${F} m of fence to enclose a rectangle along a straight river (no fence along the river). What width \\(x\\) (the two sides perpendicular to the river) maximizes the area, and what is the maximum area?`,
+        fields: [{ label: "x (m) =", answer: F / 4 }, { label: "Max area (m²) =", answer: F * F / 8 }],
+        explain: `Length along the river is \\(${F} - 2x\\), so \\(A = x(${F} - 2x) = ${F}x - 2x^2\\). \\(A' = ${F} - 4x = 0\\) gives \\(x = ${F / 4}\\) (\\(A'' = -4 < 0\\), so it's a max). Area \\(= ${F / 4}\\cdot ${F / 2} = ${F * F / 8}\\).` };
+    }
+    if (kind === "box") {
+      const k = R(1, 5), s = 6 * k;
+      return { prompt: `An open box is made from a ${s}-inch square sheet by cutting equal squares of side \\(x\\) from each corner and folding up the sides. What \\(x\\) gives the largest volume, and what is that volume?`,
+        fields: [{ label: "x (in) =", answer: k }, { label: "Max volume (in³) =", answer: 16 * k ** 3 }],
+        explain: `\\(V = x(${s} - 2x)^2\\). \\(V' = (${s} - 2x)^2 - 4x(${s} - 2x) = (${s} - 2x)(${s} - 6x)\\). On \\(0 < x < ${s / 2}\\), \\(V' = 0\\) at \\(x = ${k}\\). \\(V = ${k}(${s - 2 * k})^2 = ${16 * k ** 3}\\).` };
+    }
+    if (kind === "sum") {
+      const n = R(2, 15), P = n * n;
+      return { prompt: `Two positive numbers have a product of ${P}. What is the smallest possible value of their sum?`,
+        fields: [{ label: "Minimum sum =", answer: 2 * n }],
+        explain: `\\(S = x + \\dfrac{${P}}{x}\\). \\(S' = 1 - \\dfrac{${P}}{x^2} = 0\\) gives \\(x = ${n}\\) (\\(S'' > 0\\), a minimum). Both numbers are ${n}, so the sum is ${2 * n}.` };
+    }
+    const S = R(3, 30) * 2;
+    return { prompt: `Two numbers add up to ${S}. What is the largest possible value of their product?`,
+      fields: [{ label: "Maximum product =", answer: S * S / 4 }],
+      explain: `\\(P = x(${S} - x) = ${S}x - x^2\\). \\(P' = ${S} - 2x = 0\\) gives \\(x = ${S / 2}\\). Product: \\(${S / 2}\\cdot${S / 2} = ${S * S / 4}\\).` };
+  }},
+
+  "newtons-method": { course: CF, exam: "calc", ch: 3, name: "3.8 Newton's Method", gen() {
+    if (Math.random() < 0.5) {
+      let a; do { a = R(2, 60); } while (Number.isInteger(Math.sqrt(a)));
+      const x1 = Math.round(Math.sqrt(a)), x2 = (x1 * x1 + a) / (2 * x1);
+      return { prompt: `Use one step of Newton's Method on \\(f(x) = x^2 - ${a}\\) starting at \\(x_1 = ${x1}\\). Find \\(x_2\\). (Fraction, or decimal to 4 places.)`,
+        fields: [{ label: "x₂ =", answer: x2, tol: 0.0006 }],
+        explain: `\\(x_2 = x_1 - \\dfrac{f(x_1)}{f'(x_1)} = ${x1} - \\dfrac{${x1 * x1 - a}}{${2 * x1}} = ${tnum(x2)} \\approx ${x2.toFixed(4)}\\).` };
+    }
+    let p, q, x1, d; do { p = R(-5, 5); q = R(-9, 9); x1 = RNZ(-3, 3); d = 3 * x1 * x1 + p; } while (d === 0);
+    const fx = x1 ** 3 + p * x1 + q, x2 = x1 - fx / d;
+    return { prompt: `Use one step of Newton's Method on \\(f(x) = ${poly([1, 0, p, q])}\\) starting at \\(x_1 = ${x1}\\). Find \\(x_2\\). (Fraction, or decimal to 4 places.)`,
+      fields: [{ label: "x₂ =", answer: x2, tol: 0.0006 }],
+      explain: `\\(f(${x1}) = ${fx}\\) and \\(f'(x) = ${poly([3, 0, p])}\\), so \\(f'(${x1}) = ${d}\\). \\(x_2 = ${x1} - \\dfrac{${fx}}{${d}} = ${tnum(x2)} \\approx ${x2.toFixed(4)}\\).` };
+  }},
+
+  /* ---------- Chapter 5 (derivatives) and 8.7 ---------- */
+
+  "ln-derivatives": { course: CF, exam: "calc", ch: 5, name: "5.1 Derivatives of ln x", gen() {
+    const kind = pick(["linear", "quad", "props", "props"]);
+    if (kind === "linear") {
+      let a, b, t; do { a = RNZ(-6, 6); b = R(-9, 9); t = R(-3, 4); } while (a * t + b <= 0);
+      return { prompt: `Let \\(f(x) = \\ln(${poly([a, b])})\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: a / (a * t + b) }],
+        explain: `\\(\\dfrac{d}{dx}\\ln u = \\dfrac{u'}{u}\\): \\(f'(x) = \\dfrac{${a}}{${poly([a, b])}}\\). At \\(x = ${t}\\): \\(\\dfrac{${a}}{${a * t + b}} = ${frac(a, a * t + b)}\\).` };
+    }
+    if (kind === "quad") {
+      const c = R(1, 12), t = R(-4, 4);
+      return { prompt: `Let \\(f(x) = \\ln(x^2 + ${c})\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: 2 * t / (t * t + c) }],
+        explain: `\\(f'(x) = \\dfrac{2x}{x^2 + ${c}}\\). At \\(x = ${t}\\): \\(\\dfrac{${2 * t}}{${t * t + c}} = ${frac(2 * t, t * t + c)}\\).` };
+    }
+    let a, b, c, t; do { a = R(-4, 6); b = R(-4, 6); c = R(-4, 6); t = R(0, 4); } while (a === b || c === a || c === b || t + a <= 0 || t + b <= 0 || t + c <= 0);
+    const ans = 1 / (t + a) + 1 / (t + b) - 1 / (t + c);
+    const f = (p) => (p === 0 ? "x" : `x ${sgn(p)}`);
+    return { prompt: `Let \\(f(x) = \\ln\\left[\\dfrac{(${f(a)})(${f(b)})}{${f(c)}}\\right]\\). Find \\(f'(${t})\\). (Hint: expand with log properties first.)`,
+      fields: [{ label: `f'(${t}) =`, answer: ans }],
+      explain: `Expand: \\(f(x) = \\ln(${f(a)}) + \\ln(${f(b)}) - \\ln(${f(c)})\\). So \\(f'(x) = \\dfrac{1}{${f(a)}} + \\dfrac{1}{${f(b)}} - \\dfrac{1}{${f(c)}}\\). At \\(x = ${t}\\): \\(\\tfrac{1}{${t + a}} + \\tfrac{1}{${t + b}} - \\tfrac{1}{${t + c}} = ${tnum(ans)}\\).` };
+  }},
+
+  "inverse-derivative": { course: CF, exam: "calc", ch: 5, name: "5.3 Derivative of an inverse function", gen() {
+    const k = R(1, 6), c = R(-9, 9), b = R(-2, 2), n = pick([3, 3, 5]);
+    const a = b ** n + k * b + c, fp = n * b ** (n - 1) + k;
+    return { prompt: `Let \\(f(x) = x^{${n}} + ${term(k, "x")}${c ? " " + sgn(c) : ""}\\). Find \\(\\left(f^{-1}\\right)'(${a})\\).`,
+      fields: [{ label: `(f⁻¹)'(${a}) =`, answer: 1 / fp }],
+      explain: `First find \\(b\\) with \\(f(b) = ${a}\\): \\(b = ${b}\\). Then \\(\\left(f^{-1}\\right)'(${a}) = \\dfrac{1}{f'(${b})}\\). Since \\(f'(x) = ${n}x^{${n - 1}} + ${k}\\), \\(f'(${b}) = ${fp}\\), so the answer is \\(${frac(1, fp)}\\).` };
+  }},
+
+  "exp-derivatives": { course: CF, exam: "calc", ch: 5, name: "5.4 Derivatives of exponential functions", gen() {
+    const kind = pick(["product", "chain", "quotient", "tangent"]);
+    const k = RNZ(-5, 5), ek = k === 1 ? "e^{x}" : k === -1 ? "e^{-x}" : `e^{${k}x}`;
+    if (kind === "product") {
+      const a = RNZ(-6, 6), b = R(-6, 6);
+      return { prompt: `Let \\(f(x) = (${poly([a, b])})${ek}\\). Find \\(f'(0)\\).`,
+        fields: [{ label: "f'(0) =", answer: a + b * k }],
+        explain: `Product rule: \\(f'(x) = ${a}${ek} + (${poly([a, b])})\\cdot ${k}${ek}\\). At 0, \\(e^0 = 1\\): \\(${a} + (${b})(${k}) = ${a + b * k}\\).` };
+    }
+    if (kind === "chain") {
+      const a = RNZ(-4, 4), t = R(-1, 1), u = a * t * t + k * t;
+      return { prompt: `Let \\(f(x) = e^{${poly([a, k, 0])}}\\). Find \\(f'(${t})\\)${u !== 0 ? " as a multiple of \\(e^{" + u + "}\\)" : ""}.`,
+        fields: [{ label: u !== 0 ? `f'(${t}) = ___ · e^${u}  (enter the number)` : `f'(${t}) =`, answer: 2 * a * t + k }],
+        explain: `\\(f'(x) = e^{${poly([a, k, 0])}}\\cdot(${poly([2 * a, k])})\\). At \\(x = ${t}\\): \\(e^{${u}}\\cdot(${2 * a * t + k})\\)${u === 0 ? ` \\(= ${2 * a * t + k}\\)` : ""}.` };
+    }
+    if (kind === "quotient") {
+      const c = RNZ(-5, 5);
+      return { prompt: `Let \\(f(x) = \\dfrac{${ek}}{${xm(-c)}}\\). Find \\(f'(0)\\).`,
+        fields: [{ label: "f'(0) =", answer: (k * c - 1) / (c * c) }],
+        explain: `Quotient rule: \\(f'(x) = \\dfrac{${k}${ek}(${xm(-c)}) - ${ek}}{(${xm(-c)})^2}\\). At 0: \\(\\dfrac{${k}(${c}) - 1}{${c * c}} = ${frac(k * c - 1, c * c)}\\).` };
+    }
+    const b = R(-5, 5);
+    return { prompt: `Find the tangent line to \\(y = ${ek}${b ? " " + sgn(b) : ""}\\) at \\(x = 0\\), written as \\(y = mx + b\\).`,
+      fields: [{ label: "m =", answer: k }, { label: "b =", answer: 1 + b }],
+      explain: `\\(y' = ${k}${ek}\\), so \\(m = ${k}e^0 = ${k}\\). The point is \\((0,\\ ${1 + b})\\), so \\(b = ${1 + b}\\).` };
+  }},
+
+  "other-bases": { course: CF, exam: "calc", ch: 5, name: "5.5 Bases other than e; logarithmic differentiation", gen() {
+    const kind = pick(["exp", "log", "logdiff"]);
+    if (kind === "exp") {
+      let a, k, t; do { a = pick([2, 3, 5, 10]); k = RNZ(-3, 3); t = R(-1, 2); } while (a ** Math.abs(k * t) > 100);
+      const M = k * a ** (k * t);
+      return { prompt: `Let \\(f(x) = ${a}^{${k === 1 ? "" : k === -1 ? "-" : k}x}\\). Then \\(f'(${t}) = M\\ln ${a}\\). Find \\(M\\).`,
+        fields: [{ label: "M =", answer: M }],
+        explain: `\\(\\dfrac{d}{dx}a^{u} = a^{u}\\ln a\\cdot u'\\): \\(f'(x) = ${a}^{${k}x}\\ln ${a}\\cdot ${par(k)}\\). At \\(x = ${t}\\): \\(${a}^{${k * t}}\\cdot ${par(k)} = ${tnum(M)}\\), times \\(\\ln ${a}\\).` };
+    }
+    if (kind === "log") {
+      let a, k, b, t; do { a = pick([2, 3, 5, 10]); k = RNZ(-4, 4); b = R(-6, 9); t = R(-2, 3); } while (k * t + b <= 0);
+      return { prompt: `Let \\(f(x) = \\log_{${a}}(${poly([k, b])})\\). Then \\(f'(${t}) = \\dfrac{M}{\\ln ${a}}\\). Find \\(M\\).`,
+        fields: [{ label: "M =", answer: k / (k * t + b) }],
+        explain: `\\(\\dfrac{d}{dx}\\log_a u = \\dfrac{u'}{u\\ln a}\\): \\(f'(x) = \\dfrac{${k}}{(${poly([k, b])})\\ln ${a}}\\). At \\(x = ${t}\\): \\(M = \\dfrac{${k}}{${k * t + b}} = ${frac(k, k * t + b)}\\).` };
+    }
+    const k = R(1, 4);
+    return { prompt: `Use logarithmic differentiation to find \\(\\dfrac{dy}{dx}\\) at \\(x = 1\\) for \\(y = x^{${k === 1 ? "" : k}x}\\).`,
+      fields: [{ label: "dy/dx at x = 1 =", answer: k }],
+      explain: `\\(\\ln y = ${k === 1 ? "" : k}x\\ln x\\). Differentiate: \\(\\dfrac{y'}{y} = ${k}\\ln x + ${k}\\). At \\(x = 1\\): \\(y = 1\\) and \\(\\ln 1 = 0\\), so \\(y' = 1\\cdot(0 + ${k}) = ${k}\\).` };
+  }},
+
+  "inverse-trig-derivatives": { course: CF, exam: "calc", ch: 5, name: "5.6 Derivatives of inverse trig functions", gen() {
+    const kind = pick(["arctan", "arcsin", "zero"]);
+    if (kind === "arctan") {
+      const k = R(1, 4), t = R(-3, 3);
+      return { prompt: `Let \\(f(x) = \\arctan(${k === 1 ? "" : k}x)\\). Find \\(f'(${t})\\).`,
+        fields: [{ label: `f'(${t}) =`, answer: k / (1 + k * k * t * t) }],
+        explain: `\\(\\dfrac{d}{dx}\\arctan u = \\dfrac{u'}{1 + u^2}\\): \\(f'(x) = \\dfrac{${k}}{1 + ${k * k === 1 ? "" : k * k}x^2}\\). At \\(x = ${t}\\): \\(\\dfrac{${k}}{${1 + k * k * t * t}} = ${frac(k, 1 + k * k * t * t)}\\).` };
+    }
+    if (kind === "arcsin") {
+      const [p, q, r] = pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]]), x = pick([p, -p]);
+      return { prompt: `Let \\(f(x) = \\arcsin\\left(\\dfrac{x}{${r}}\\right)\\). Find \\(f'(${x})\\).`,
+        fields: [{ label: `f'(${x}) =`, answer: 1 / q }],
+        explain: `\\(\\dfrac{d}{dx}\\arcsin u = \\dfrac{u'}{\\sqrt{1 - u^2}}\\), so \\(f'(x) = \\dfrac{1}{\\sqrt{${r * r} - x^2}}\\). At \\(x = ${x}\\): \\(\\dfrac{1}{\\sqrt{${r * r - x * x}}} = ${frac(1, q)}\\).` };
+    }
+    const k = R(2, 6), fn = pick(["arcsin", "arccos"]);
+    return { prompt: `Let \\(f(x) = \\${fn}(${k}x)\\). Find \\(f'(0)\\).`,
+      fields: [{ label: "f'(0) =", answer: fn === "arcsin" ? k : -k }],
+      explain: `\\(\\dfrac{d}{dx}\\${fn} u = ${fn === "arccos" ? "-" : ""}\\dfrac{u'}{\\sqrt{1 - u^2}}\\): \\(f'(x) = ${fn === "arccos" ? "-" : ""}\\dfrac{${k}}{\\sqrt{1 - ${k * k}x^2}}\\). At 0: \\(${fn === "arccos" ? -k : k}\\).` };
+  }},
+
+  lhopital: { course: CF, exam: "calc", ch: 8, name: "8.7 L'Hôpital's Rule & indeterminate forms", gen() {
+    const kind = pick(["exp", "power", "sinexp", "cos", "ln", "inf", "form"]);
+    const k = R(2, 6), m = R(2, 6);
+    if (kind === "exp") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 0} \\frac{e^{${k}x} - 1}{${m}x}\\).`,
+      fields: [{ label: "Limit =", answer: k / m, type: "limit" }],
+      explain: `Form \\(\\tfrac{0}{0}\\). L'Hôpital: \\(\\displaystyle\\lim_{x\\to0}\\frac{${k}e^{${k}x}}{${m}} = ${frac(k, m)}\\).` };
+    if (kind === "power") {
+      const a = RNZ(-3, 3), n = R(2, 5);
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to ${a}} \\frac{x^{${n}} ${sgn(-(a ** n))}}{${xm(a)}}\\).`,
+        fields: [{ label: "Limit =", answer: n * a ** (n - 1), type: "limit" }],
+        explain: `Form \\(\\tfrac{0}{0}\\). L'Hôpital: \\(\\displaystyle\\lim_{x\\to${a}}\\frac{${n}x${n > 2 ? `^{${n - 1}}` : ""}}{1} = ${n}(${a})${n > 2 ? `^{${n - 1}}` : ""} = ${n * a ** (n - 1)}\\).` };
+    }
+    if (kind === "sinexp") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 0} \\frac{\\sin ${k}x}{e^{${m}x} - 1}\\).`,
+      fields: [{ label: "Limit =", answer: k / m, type: "limit" }],
+      explain: `Form \\(\\tfrac{0}{0}\\). L'Hôpital: \\(\\displaystyle\\lim_{x\\to0}\\frac{${k}\\cos ${k}x}{${m}e^{${m}x}} = ${frac(k, m)}\\).` };
+    if (kind === "cos") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 0} \\frac{1 - \\cos ${k}x}{x^2}\\).`,
+      fields: [{ label: "Limit =", answer: k * k / 2, type: "limit" }],
+      explain: `Form \\(\\tfrac{0}{0}\\). L'Hôpital twice: \\(\\dfrac{${k}\\sin ${k}x}{2x} \\to \\dfrac{${k * k}\\cos ${k}x}{2} \\to ${frac(k * k, 2)}\\).` };
+    if (kind === "ln") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to 1} \\frac{\\ln x}{x^{${k}} - 1}\\).`,
+      fields: [{ label: "Limit =", answer: 1 / k, type: "limit" }],
+      explain: `Form \\(\\tfrac{0}{0}\\). L'Hôpital: \\(\\displaystyle\\lim_{x\\to1}\\frac{1/x}{${k}x^{${k - 1}}} = \\dfrac{1}{${k}} \\).` };
+    if (kind === "inf") {
+      const t = pick(["xexp", "lnpow", "expx"]), n = R(1, 3);
+      if (t === "xexp") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to \\infty} \\frac{x^{${n}}}{e^{x}}\\).`,
+        fields: [{ label: "Limit =", answer: 0, type: "limit" }],
+        explain: `Form \\(\\tfrac{\\infty}{\\infty}\\). Apply L'Hôpital ${n} time${n > 1 ? "s" : ""}: the top becomes the constant ${[1, 1, 2, 6][n]} while the bottom stays \\(e^x \\to \\infty\\). Limit 0.` };
+      if (t === "lnpow") return { prompt: `Find \\(\\displaystyle\\lim_{x \\to \\infty} \\frac{\\ln x}{x^{${n}}}\\).`,
+        fields: [{ label: "Limit =", answer: 0, type: "limit" }],
+        explain: `Form \\(\\tfrac{\\infty}{\\infty}\\). L'Hôpital: \\(\\dfrac{1/x}{${n === 1 ? "1" : `${n}x^{${n - 1}}`}} = \\dfrac{1}{${n === 1 ? "x" : `${n}x^{${n}}`}} \\to 0\\).` };
+      return { prompt: `Find \\(\\displaystyle\\lim_{x \\to \\infty} \\frac{e^{${k}x}}{x^{${n}}}\\). (Type <b>inf</b> for \\(\\infty\\).)`,
+        fields: [{ label: "Limit =", answer: INF, type: "limit" }],
+        explain: `Form \\(\\tfrac{\\infty}{\\infty}\\). Apply L'Hôpital ${n} time${n > 1 ? "s" : ""}: the bottom becomes a constant while the top is still a multiple of \\(e^{${k}x} \\to \\infty\\). Limit \\(\\infty\\).` };
+    }
+    const OPT = ["0/0", "∞/∞", "Not indeterminate"], c = pick([
+      [`\\displaystyle\\lim_{x\\to0}\\frac{\\sin ${k}x}{x}`, 0, "both top and bottom approach 0"],
+      [`\\displaystyle\\lim_{x\\to\\infty}\\frac{${k}x^2 + 1}{e^{x}}`, 1, "both top and bottom grow without bound"],
+      [`\\displaystyle\\lim_{x\\to0}\\frac{\\cos x}{x + ${k}}`, 2, `the top approaches 1 and the bottom approaches ${k}, so the limit is simply \\(\\tfrac{1}{${k}}\\) (don't use L'Hôpital)`],
+      [`\\displaystyle\\lim_{x\\to1}\\frac{\\ln x}{x - 1}`, 0, "both top and bottom approach 0"],
+      [`\\displaystyle\\lim_{x\\to\\infty}\\frac{\\ln x}{x}`, 1, "both top and bottom grow without bound"],
+      [`\\displaystyle\\lim_{x\\to0}\\frac{e^{x} + ${k}}{x + 1}`, 2, `the top approaches ${1 + k} and the bottom approaches 1, so the limit is simply ${1 + k}`],
+    ]);
+    return { prompt: `What form does \\(${c[0]}\\) have when you substitute? (L'Hôpital's Rule only applies to the indeterminate forms.)`,
+      fields: [{ label: "Form", answer: OPT[c[1]], type: "choice", options: OPT }],
+      explain: `Substituting, ${c[2]}.` };
+  }},
+
+  "power-rule": { course: CF, exam: "calc", ch: 2, name: "2.2 Power rule", gen() {
     const a = RNZ(-9, 9), n = R(2, 9);
     return { prompt: `If \\(f(x) = ${term(a, `x^{${n}}`)}\\), then \\(f'(x) = C\\,x^{p}\\). Find \\(C\\) and \\(p\\).`,
       fields: [{ label: "C =", answer: a * n }, { label: "p =", answer: n - 1 }],
       explain: `Power rule: \\(\\dfrac{d}{dx}[a x^n] = a n x^{n-1}\\), so \\(f'(x) = ${a}\\cdot ${n}\\, x^{${n - 1}} = ${a * n}x${n - 1 > 1 ? `^{${n - 1}}` : ""}\\).` };
   }},
-  "tangent-slope": { course: "Calculus", name: "Slope of the tangent line", gen() {
+  "tangent-slope": { course: CF, exam: "calc", ch: 2, name: "2.1 Slope of the tangent line", gen() {
     const a = RNZ(-4, 4), b = R(-8, 8), c = R(-9, 9), p = R(-4, 4), ans = 2 * a * p + b;
     return { prompt: `Find the slope of the tangent line to \\(f(x) = ${poly([a, b, c])}\\) at \\(x = ${p}\\).`,
       fields: [{ label: `f'(${p}) =`, answer: ans }],
       explain: `\\(f'(x) = ${poly([2 * a, b])}\\), so \\(f'(${p}) = ${2 * a}(${p}) ${sgn(b)} = ${ans}\\).` };
   }},
-  "definite-integral": { course: "Calculus", name: "Definite integrals of linear functions", gen() {
+  "definite-integral": { course: "Calculus (other topics)", name: "Definite integrals of linear functions", gen() {
     const m = RNZ(-6, 6), q = R(-8, 8), a = R(-3, 2), b = a + R(1, 4);
     const F = (x) => (m * x * x) / 2 + q * x, ans = F(b) - F(a);
     return { prompt: `Evaluate \\(\\displaystyle\\int_{${a}}^{${b}} \\left(${poly([m, q])}\\right)dx\\)`,
@@ -717,7 +1200,15 @@ function intervalsEqual(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   return a.every((x, i) => same(x[0], b[i][0]) && same(x[2], b[i][2]) && x[1] === b[i][1] && x[3] === b[i][3]);
 }
+function parseLimit(v) {
+  const t = String(v).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/∞/g, "inf").replace(/infinity/g, "inf").replace(/oo/g, "inf");
+  if (/^\+?inf$/.test(t)) return INF;
+  if (t === "-inf") return -INF;
+  return parseNum(t);
+}
 function fieldCorrect(f, v) {
+  if (f.type === "limit") { const x = parseLimit(v); return !isNaN(x) && same(x, f.answer); }
+  if (f.tol) { const x = parseNum(v); return !isNaN(x) && Math.abs(x - f.answer) <= f.tol; }
   if (f.type === "interval") return intervalsEqual(parseIntervals(v), [...f.answer].sort((a, b) => a[0] - b[0]));
   if (f.type === "choice") return v === f.answer;
   if (f.type === "text") return String(v).trim().replace(/^0+(?=\d)/, "") === String(f.answer);
