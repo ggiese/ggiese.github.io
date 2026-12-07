@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    ul.sections { list-style: none; padding: 0 !important; margin: 8px 0 0 !important; }
+    ul.sections li { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0 !important; }
+    ul.sections li:last-child { border-bottom: 0; }
+    ul.sections li strong { display: inline-block; min-width: 42px; color: var(--green-800); }
+  </style>
 </head>
 <body data-root="../" data-page="classes">
 <div id="site-header"></div>
@@ -24,14 +30,14 @@
   <div class="container with-sidebar">
     <div>
       <div class="notice" style="margin-bottom:22px">
-        <p><strong>How to use this page:</strong> open a unit to find its assignment sheet, in-class examples and study tools. Test dates are announced in class and may change.</p>
+        <p><strong>Our textbook:</strong> <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener"><em>Algebra and Trigonometry 2e</em></a> from OpenStax, free online. In the spring we finish with Chapter 6 of <a href="https://openstax.org/details/books/introductory-statistics-2e" target="_blank" rel="noopener"><em>Introductory Statistics 2e</em></a>. Open a chapter below for its sections, practice problems and study tools.</p>
       </div>
       <div class="card" id="test-review" style="margin-bottom:22px;border-top:5px solid var(--gold-500)">
-        <div class="card-title"><h2>Test Review: Chapters 1–3 &amp; 5.1–5.4</h2></div>
+        <div class="card-title"><h2>Semester 1 Test Review: Chapters 1–3 &amp; 5.1–5.4</h2></div>
         <p>Get ready for the test with unlimited practice problems from <em>Algebra and Trigonometry 2e</em> (OpenStax). Every problem is checked instantly and comes with a worked solution.</p>
         <p style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn btn-gold" href="../tools/practice.html?mode=test">Take a mock test</a>
-          <a class="btn btn-primary" href="../tools/practice.html?mode=mix">Review Mix (all 29 topics)</a>
+          <a class="btn btn-gold" href="../tools/practice.html?mode=test&amp;exam=alg2">Take a mock test</a>
+          <a class="btn btn-primary" href="../tools/practice.html?mode=mix&amp;exam=alg2">Review Mix (all 29 topics)</a>
           <a class="btn btn-outline" href="../tools/transformations.html">3.5 Transformation Explorer</a>
         </p>
         <div class="grid grid-2" style="gap:6px 22px">
@@ -70,125 +76,243 @@
           </ul>
         </div>
       </div>
-      <h2 class="sem-heading" style="margin-top:0">First Semester</h2>
+      <h2 class="sem-heading">First Semester</h2>
       <details class="unit">
-        <summary><span class="num">Unit 1</span> Sequences</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1dms5fBL6aHu3AvSOYVwxLtLeohBQ0mAQIHXglUAOxrw/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/practice.html?topic=arithmetic">Practice: arithmetic sequences</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=geometric">Practice: geometric sequences</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=alg2-sequences">Flashcards: sequences & series</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 1</span> Prerequisites</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>1.1</strong> Real Numbers: Algebra Essentials — <a href="../tools/practice.html?topic=order-of-operations">Practice: Order of operations &amp; evaluating expressions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.2</strong> Exponents and Scientific Notation — <a href="../tools/practice.html?topic=exponent-rules">Practice: Rules of exponents</a> · <a href="../tools/practice.html?topic=scientific-notation">Practice: Scientific notation</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.3</strong> Radicals and Rational Exponents — <a href="../tools/practice.html?topic=radicals">Practice: Simplify square roots</a> · <a href="../tools/practice.html?topic=rational-exponents">Practice: Rational exponents</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.4</strong> Polynomials — <a href="../tools/practice.html?topic=multiply-polynomials">Practice: Multiply polynomials</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.5</strong> Factoring Polynomials — <a href="../tools/practice.html?topic=factoring">Practice: Factor trinomials</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.6</strong> Rational Expressions — <a href="../tools/practice.html?topic=rational-expressions">Practice: Simplify rational expressions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 2</span> Linear Data</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1iQyx6gJVmGao2bQo9E82xXIJaB9ZBUD3VZ4u0gVSbQ4/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../assets/files/algebra2/No_Bones_About_It-Student_Worksheets.pdf">“No Bones About It” student worksheet (PDF)</a></li>
-          <li><a href="../tools/practice.html?topic=slope">Practice: slope between two points</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 2</span> Equations and Inequalities</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>2.1</strong> The Rectangular Coordinate Systems and Graphs — <a href="../tools/practice.html?topic=distance-midpoint">Practice: Distance &amp; midpoint</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.2</strong> Linear Equations in One Variable — <a href="../tools/practice.html?topic=linear-equations">Practice: Linear equations in one variable</a> · <a href="../tools/practice.html?topic=parallel-perpendicular">Practice: Parallel &amp; perpendicular lines</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.3</strong> Models and Applications — <a href="../tools/practice.html?topic=models">Practice: Models &amp; applications (word problems)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.4</strong> Complex Numbers — <a href="../tools/practice.html?topic=complex">Practice: Complex numbers</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.5</strong> Quadratic Equations — <a href="../tools/practice.html?topic=quadratic-equations">Practice: Quadratic equations</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.6</strong> Other Types of Equations — <a href="../tools/practice.html?topic=radical-abs-equations">Practice: Radical &amp; absolute value equations</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.7</strong> Linear Inequalities and Absolute Value Inequalities — <a href="../tools/practice.html?topic=inequalities">Practice: Linear &amp; absolute value inequalities</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 3</span> Linear Systems</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1j_y9j6dg6G1TYPsDBvuOnAt1khaTq1pfutMOGSINBb8/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/practice.html?topic=systems">Practice: 2×2 linear systems</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 3</span> Functions</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>3.1</strong> Functions and Function Notation — <a href="../tools/practice.html?topic=evaluate-functions">Practice: Evaluate functions (incl. piecewise)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.2</strong> Domain and Range — <a href="../tools/practice.html?topic=domain">Practice: Domain (interval notation)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.3</strong> Rates of Change and Behavior of Graphs — <a href="../tools/practice.html?topic=rate-of-change">Practice: Average rate of change</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.4</strong> Composition of Functions — <a href="../tools/practice.html?topic=composition">Practice: Composition of functions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.5</strong> Transformation of Functions — <a href="../tools/practice.html?topic=transform-equations">Practice: Transformations of functions</a> · <a href="../tools/transformations.html">Transformation Explorer</a> · <a href="https://www.desmos.com/calculator/0gka9avjuk" target="_blank" rel="noopener">Desmos: translations</a> · <a href="https://www.desmos.com/calculator/aqkvgdrzxi" target="_blank" rel="noopener">Desmos: reflections</a> · <a href="https://www.desmos.com/calculator/sojg7qurbd" target="_blank" rel="noopener">Desmos: dilations</a> · <a href="https://www.desmos.com/calculator/gclgt4dq44" target="_blank" rel="noopener">Desmos: combined</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.6</strong> Absolute Value Functions — <a href="../tools/practice.html?topic=absolute-value-functions">Practice: Absolute value functions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.7</strong> Inverse Functions — <a href="../tools/practice.html?topic=inverse-functions">Practice: Inverse functions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 3 Supplement</span> Matrices</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1mBgPWt_TVoPWoyGjH6LfNVzMxQh72CmSWjaM8hq0spg/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Unit 4</span> Transformations</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1iZgzr8B3DYdyJJI2v1LUAX5aWQQ1_2cVWzL1U5GE5UQ/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="https://www.desmos.com/calculator/0gka9avjuk" target="_blank" rel="noopener">Translation in-class example (Desmos)</a></li>
-          <li><a href="https://www.desmos.com/calculator/aqkvgdrzxi" target="_blank" rel="noopener">Reflection in-class example (Desmos)</a></li>
-          <li><a href="https://www.desmos.com/calculator/sojg7qurbd" target="_blank" rel="noopener">Dilation in-class example (Desmos)</a></li>
-          <li><a href="https://www.desmos.com/calculator/gclgt4dq44" target="_blank" rel="noopener">Transformation in-class example (Desmos)</a></li>
-          <li><a href="../tools/transformations.html">Function Transformation Explorer</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=alg2-transformations">Flashcards: transformations</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Unit 5A</span> Exponential Functions</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1-JtAr4bpNbtiiZcQF_fYr8v5R_zr-gFXEVUlUqjFXmI/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/transformations.html?f=exp">Explorer: exponential parent function</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Unit 5B</span> Logarithms</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1E3bkJqVK-AcuKuSacAx0aasHQGwc8S8hIBlp8cQyNfY/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../assets/files/algebra2/log-table.png">Table of logarithms (image)</a></li>
-          <li><a href="../tools/practice.html?topic=logs">Practice: evaluating logarithms</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=alg2-logs">Flashcards: logarithm properties</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Final</span> Semester 1 Final Exam Review</summary>
-        <div class="unit-body"><ul>
-          <li><a href="../assets/files/algebra2/Alg2_Final_Review.pdf">Review packet (PDF)</a></li>
-        </ul></div>
+        <summary><span class="num">Ch. 5</span> Polynomial and Rational Functions (5.1–5.4)</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>5.1</strong> Quadratic Functions — <a href="../tools/practice.html?topic=vertex">Practice: Quadratic functions: vertex &amp; max/min</a> · <a href="../tools/practice.html?topic=vertex-point">Practice: Quadratic from a vertex and a point</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.2</strong> Power Functions and Polynomial Functions — <a href="../tools/practice.html?topic=end-behavior">Practice: Degree, leading coefficient &amp; end behavior</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.3</strong> Graphs of Polynomial Functions — <a href="../tools/practice.html?topic=zeros-multiplicity">Practice: Zeros, multiplicity &amp; turning points</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.4</strong> Dividing Polynomials — <a href="../tools/practice.html?topic=synthetic-division">Practice: Synthetic division &amp; Remainder Theorem</a> · <a href="../tools/practice.html?topic=factor-theorem">Practice: Factor Theorem: find the other zeros</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <h2 class="sem-heading">Second Semester</h2>
       <details class="unit">
-        <summary><span class="num">Unit 7</span> Quadratics and Other Polynomials</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1MpgKf9Axd95iZCgxkzk0cNrNunB9ePJYlEqvbVNQPGA/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/transformations.html?f=quad">Explorer: quadratic parent function</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 5</span> Polynomial and Rational Functions (5.5–5.8)</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>5.5</strong> Zeros of Polynomial Functions
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.6</strong> Rational Functions — <a href="../tools/practice.html?topic=rational-functions">Practice: Rational functions: asymptotes &amp; holes</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.7</strong> Inverses and Radical Functions
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.8</strong> Modeling Using Variation
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 8A</span> Conic Sections</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1_LkA_BwnjyziBjCyUHzbZfurX5bciuidL4LIkyL3JXk/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 6</span> Exponential and Logarithmic Functions</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>6.1</strong> Exponential Functions — <a href="../tools/transformations.html?f=exp">Explorer: exponential graphs</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.2</strong> Graphs of Exponential Functions — <a href="../tools/transformations.html?f=exp">Transformation Explorer</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.3</strong> Logarithmic Functions — <a href="../tools/practice.html?topic=logs">Practice: evaluating logarithms</a> · <a href="../tools/flashcards.html?set=alg2-logs">Flashcards: exponents &amp; logs</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.4</strong> Graphs of Logarithmic Functions — <a href="../assets/files/algebra2/log-table.png">Table of logarithms (image)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.5</strong> Logarithmic Properties — <a href="../tools/flashcards.html?set=alg2-logs">Flashcards: log properties</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.6</strong> Exponential and Logarithmic Equations — <a href="../tools/practice.html?topic=logs">Practice: log equations</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.7</strong> Exponential and Logarithmic Models
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.8</strong> Fitting Exponential Models to Data
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 8B</span> Rational Equations</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1PTz2gb3GLeftuKlyWYED2CteJ9U4wmtQI4kOxfo40zc/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 7</span> The Unit Circle: Sine and Cosine Functions</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>7.1</strong> Angles — <a href="../tools/flashcards.html?set=trig-unit-circle">Flashcards: degrees ↔ radians</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.2</strong> Right Triangle Trigonometry — <a href="../assets/files/algebra2/trig_table.jpg">Trig table (image)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.3</strong> Unit Circle — <a href="../tools/flashcards.html?set=trig-unit-circle">Flashcards: unit circle</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.4</strong> The Other Trigonometric Functions
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 9</span> Series</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1sRH9BDgjRJlrYkP4wlpeB6imVSwV0JDaac2vq2WDvdY/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/flashcards.html?set=alg2-sequences">Flashcards: sequences & series</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 8</span> Periodic Functions</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>8.1</strong> Graphs of the Sine and Cosine Functions — <a href="../tools/transformations.html?f=sin">Explorer: sine graphs</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>8.2</strong> Graphs of the Other Trigonometric Functions
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>8.3</strong> Inverse Trigonometric Functions
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 10</span> Probability</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1EqARw9qRJmFs-3MwMwIg4AK7PDQ5tw4PK_-3oIWCxsA/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-        </ul></div>
+        <summary><span class="num">Ch. 13</span> Sequences, Probability, and Counting Theory</summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>13.1</strong> Sequences and Their Notations — <a href="../tools/flashcards.html?set=alg2-sequences">Flashcards: sequences &amp; series</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.2</strong> Arithmetic Sequences — <a href="../tools/practice.html?topic=arithmetic">Practice: arithmetic sequences</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.3</strong> Geometric Sequences — <a href="../tools/practice.html?topic=geometric">Practice: geometric sequences</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.4</strong> Series and Their Notations — <a href="../tools/flashcards.html?set=alg2-sequences">Flashcards: series formulas</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.5</strong> Counting Principles
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.6</strong> Binomial Theorem
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>13.7</strong> Probability
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 11</span> Applications of Statistics</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1JJGHE8E-nemeTOD6ANrR7GT0jU14wh1-oDiGmcsXkfo/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../assets/files/algebra2/z_score.pdf">Z-score table (PDF)</a></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Unit 12</span> Trigonometry</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1G-WiLQI-8ex6oEX1jXXvWTF462GX7wLlVQmxwfzMUnI/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../assets/files/algebra2/trig_table.jpg">Trig table (image)</a></li>
-          <li><a href="../tools/flashcards.html?set=trig-unit-circle">Flashcards: unit circle</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
-      </details>
-      <details class="unit">
-        <summary><span class="num">Unit 13</span> Trigonometric Functions</summary>
-        <div class="unit-body"><ul>
-          <li><a href="https://docs.google.com/document/d/1G-WiLQI-8ex6oEX1jXXvWTF462GX7wLlVQmxwfzMUnI/edit?usp=sharing" target="_blank" rel="noopener">Assignment sheet</a> <span class="tag">Google Doc</span></li>
-          <li><a href="../tools/transformations.html?f=sin">Explorer: sine parent function</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+        <summary><span class="num">Stats Ch. 6</span> The Normal Distribution <span style="font-weight:400;color:var(--muted)">(Introductory Statistics 2e)</span></summary>
+        <div class="unit-body">
+          <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it free: <a href="https://openstax.org/details/books/introductory-statistics-2e" target="_blank" rel="noopener">Introductory Statistics 2e</a> (OpenStax)</p>
+          <ul class="sections">
+          <li><strong>6.1</strong> The Standard Normal Distribution — <a href="../assets/files/algebra2/z_score.pdf">Z-score table (PDF)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.2</strong> Using the Normal Distribution — <a href="../assets/files/algebra2/z_score.pdf">Z-score table (PDF)</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
     </div>
 
@@ -204,11 +328,20 @@
         <ul class="check-list"><li>Pencil</li><li>Notebook or binder</li><li>Calculator</li><li>Excitement!</li></ul>
       </div>
       <div class="card">
+        <div class="card-title"><h3>Textbooks</h3></div>
+        <ul class="link-list">
+          <li><a href="https://openstax.org/details/books/algebra-and-trigonometry-2e" target="_blank" rel="noopener">Algebra and Trigonometry 2e</a></li>
+          <li><a href="https://openstax.org/details/books/introductory-statistics-2e" target="_blank" rel="noopener">Introductory Statistics 2e</a></li>
+        </ul>
+        <p style="margin-top:10px;font-size:.9rem;color:var(--muted)">Both are free from OpenStax to read online or download as a PDF.</p>
+      </div>
+      <div class="card">
         <div class="card-title"><h3>Study Tools</h3></div>
         <ul class="link-list">
-          <li><a href="../tools/flashcards.html?set=alg2-logs">Logarithm flashcards</a></li>
-          <li><a href="../tools/practice.html?topic=arithmetic">Sequence practice</a></li>
+          <li><a href="../tools/practice.html?mode=mix&amp;exam=alg2">Review Mix</a></li>
+          <li><a href="../tools/practice.html?mode=test&amp;exam=alg2">Mock Test</a></li>
           <li><a href="../tools/transformations.html">Transformation Explorer</a></li>
+          <li><a href="../tools/flashcards.html?set=trig-unit-circle">Unit circle flashcards</a></li>
           <li><a href="../tools/index.html">All study tools</a></li>
         </ul>
       </div>
