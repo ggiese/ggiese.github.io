@@ -67,7 +67,7 @@
           <label><input type="checkbox" class="chap" value="1" checked> 1</label>
           <label><input type="checkbox" class="chap" value="2" checked> 2</label>
           <label><input type="checkbox" class="chap" value="3" checked> 3</label>
-          <label><input type="checkbox" class="chap" value="5" checked> 5</label>
+          <label><input type="checkbox" class="chap" value="5" checked> 5.1–5.4</label>
         </span>
         <span style="flex:1"></span>
         <button class="btn btn-outline btn-sm" id="reset">Reset score</button>
@@ -98,11 +98,11 @@
       <!-- Mock Test -->
       <div class="pp" id="testView" hidden>
         <div id="testSetup" class="setup">
-          <h2>Mock Test: Advanced Algebra, Chapters 1–3 &amp; 5</h2>
+          <h2>Mock Test: Advanced Algebra, Chapters 1–3 &amp; 5.1–5.4</h2>
           <p>Answer every question, then see your score, which topics to review, and a worked solution for each problem. Use the chapter boxes above to choose what's on the test.</p>
           <p style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
             <label for="testLen"><strong>Number of questions</strong></label>
-            <select id="testLen"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select>
+            <select id="testLen"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option></select>
             <button class="btn btn-primary" id="startTest">Start test</button>
           </p>
         </div>
@@ -144,6 +144,8 @@ const tagFor = (id) => `Ch. ${TOPICS[id].name}`;
 const groups = {};
 for (const [id, t] of Object.entries(TOPICS)) (groups[t.course] ||= []).push([id, t]);
 for (const [course, list] of Object.entries(groups)) {
+  // Test-review topics are listed in textbook section order (1.1, 1.2, …)
+  if (list.every(([, t]) => t.ch)) list.sort((x, y) => x[1].name.localeCompare(y[1].name, undefined, { numeric: true }));
   const og = document.createElement("optgroup"); og.label = course;
   list.forEach(([id, t]) => { const o = document.createElement("option"); o.value = id; o.textContent = t.name; og.appendChild(o); });
   $("topic").appendChild(og);
