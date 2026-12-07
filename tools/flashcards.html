@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flashcards &amp; Quizzes · Mr. Giese's Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .fc-stage { padding: 26px 22px 22px; }
+    .fc-card { perspective: 1200px; height: 300px; cursor: pointer; max-width: 720px; margin: 0 auto; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transition: transform .5s; transform-style: preserve-3d; }
+    .fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-card.no-anim .fc-inner { transition: none; }
+    .fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; font-size: 1.45rem; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: auto; }
+    .fc-front { background: var(--white); border-top: 6px solid var(--green-700); }
+    .fc-back { background: var(--green-100); transform: rotateY(180deg); border-top: 6px solid var(--gold-500); }
+    .fc-face .side { position: absolute; top: 10px; left: 14px; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .fc-controls { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .fc-count { min-width: 90px; text-align: center; font-weight: 700; color: var(--muted); }
+    .fc-hint { text-align: center; color: var(--muted); font-size: .88rem; margin-top: 10px; }
+    .quiz-q { font-size: 1.35rem; text-align: center; padding: 18px; background: var(--green-100); border-radius: 8px; margin-bottom: 16px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .choice { text-align: left; font: inherit; font-size: 1.05rem; padding: 14px 16px; border: 2px solid var(--line); background: var(--white); border-radius: 8px; cursor: pointer; }
+    .choice:hover:not(:disabled) { border-color: var(--green-600); background: #fbfdfc; }
+    .choice.correct { border-color: var(--green-600); background: var(--green-100); }
+    .choice.wrong { border-color: var(--danger); background: #fbe9e7; }
+    .choice:disabled { cursor: default; }
+    .score-big { font-family: var(--font-head); font-size: 3rem; color: var(--green-800); margin: 0; }
+    .missed { text-align: left; margin-top: 18px; }
+    .missed li { margin-bottom: 8px; }
+    @media (max-width: 720px) { .choices { grid-template-columns: 1fr; } .fc-card { height: 260px; } .fc-face { font-size: 1.2rem; } }
+  </style>
+</head>
+<body data-root="../" data-page="tools">
+<div id="site-header"></div>
+
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Study Tools</a> › Flashcards &amp; Quizzes</div>
+    <h1>Flashcards &amp; Quizzes</h1>
+    <p>Pick a set, study the cards, then quiz yourself. Your progress is kept until you leave the page.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="container">
+    <div class="tool-shell">
+      <div class="tool-toolbar">
+        <label for="setSel">Set</label>
+        <select id="setSel"></select>
+        <div class="seg" role="group" aria-label="Mode">
+          <button id="modeCards" aria-pressed="true">Flashcards</button>
+          <button id="modeQuiz" aria-pressed="false">Quiz</button>
+        </div>
+        <span style="flex:1"></span>
+        <label><input type="checkbox" id="reverse"> Show answer side first</label>
+      </div>
+
+      <!-- Flashcard mode -->
+      <div id="cardsView" class="fc-stage">
+        <div class="progress" style="max-width:720px;margin:0 auto 16px"><span id="cardProg"></span></div>
+        <div class="fc-card" id="card" tabindex="0" role="button" aria-label="Flashcard. Press space to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="side">Front</span><div id="front"></div></div>
+            <div class="fc-face fc-back"><span class="side">Back</span><div id="back"></div></div>
+          </div>
+        </div>
+        <div class="fc-controls">
+          <button class="btn btn-outline btn-sm" id="prev">‹ Prev</button>
+          <span class="fc-count" id="count"></span>
+          <button class="btn btn-outline btn-sm" id="next">Next ›</button>
+        </div>
+        <div class="fc-controls">
+          <button class="btn btn-sm btn-outline" id="learning">Still learning</button>
+          <button class="btn btn-sm btn-primary" id="know">I know it ✓</button>
+          <button class="btn btn-sm btn-outline" id="shuffle">Shuffle</button>
+          <button class="btn btn-sm btn-gold" id="onlyMissed" hidden>Study the ones I'm still learning</button>
+          <button class="btn btn-sm btn-outline" id="all" hidden>Show all cards</button>
+        </div>
+        <p class="fc-hint">Click the card or press <kbd>Space</kbd> to flip · <kbd>←</kbd> <kbd>→</kbd> to move · <span id="tally"></span></p>
+      </div>
+
+      <!-- Quiz mode -->
+      <div id="quizView" class="fc-stage" hidden>
+        <div style="max-width:760px;margin:0 auto">
+          <div class="progress" style="margin-bottom:16px"><span id="quizProg"></span></div>
+          <div id="quizBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:18px;color:var(--muted);font-size:.92rem">Teachers: flashcard sets live in <code>tools/sets.js</code>. Link directly to a set with <code>flashcards.html?set=SET-ID</code>.</p>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script src="sets.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const math = (el) => { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "\\(", right: "\\)", display: false }, { left: "\\[", right: "\\]", display: true }], throwOnError: false }); };
+const shuffleArr = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let setId, deck = [], order = [], idx = 0, known = new Set(), learning = new Set(), filtered = false;
+
+// Build set picker grouped by course
+const groups = {};
+for (const [id, s] of Object.entries(FLASHCARD_SETS)) (groups[s.course] ||= []).push([id, s]);
+for (const [course, list] of Object.entries(groups)) {
+  const og = document.createElement("optgroup"); og.label = course;
+  for (const [id, s] of list) { const o = document.createElement("option"); o.value = id; o.textContent = `${s.title} (${s.cards.length})`; og.appendChild(o); }
+  $("setSel").appendChild(og);
+}
+const params = new URLSearchParams(location.search);
+if (params.get("set") && FLASHCARD_SETS[params.get("set")]) $("setSel").value = params.get("set");
+
+function loadSet() {
+  setId = $("setSel").value;
+  deck = FLASHCARD_SETS[setId].cards.map((c, i) => ({ i, front: c[0], back: c[1] }));
+  known.clear(); learning.clear(); filtered = false;
+  order = deck.map((c) => c.i); idx = 0;
+  history.replaceState(null, "", "?set=" + setId);
+  renderCard();
+  if (!$("quizView").hidden) startQuiz();
+}
+
+function renderCard() {
+  const c = deck[order[idx]];
+  const rev = $("reverse").checked;
+  const card = $("card");
+  card.classList.add("no-anim"); card.classList.remove("flipped");
+  void card.offsetWidth; card.classList.remove("no-anim");
+  $("front").innerHTML = rev ? c.back : c.front;
+  $("back").innerHTML = rev ? c.front : c.back;
+  math($("front")); math($("back"));
+  $("count").textContent = `${idx + 1} / ${order.length}`;
+  $("cardProg").style.width = ((idx + 1) / order.length * 100) + "%";
+  $("tally").textContent = `${known.size} known · ${learning.size} still learning`;
+  $("onlyMissed").hidden = filtered || learning.size === 0;
+  $("all").hidden = !filtered;
+}
+const flip = () => $("card").classList.toggle("flipped");
+const move = (d) => { idx = (idx + d + order.length) % order.length; renderCard(); };
+const mark = (k) => { const i = order[idx]; (k ? known : learning).add(i); (k ? learning : known).delete(i); move(1); };
+
+$("card").addEventListener("click", flip);
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("know").onclick = () => mark(true);
+$("learning").onclick = () => mark(false);
+$("shuffle").onclick = () => { order = shuffleArr(order); idx = 0; renderCard(); };
+$("onlyMissed").onclick = () => { order = [...learning]; filtered = true; idx = 0; renderCard(); };
+$("all").onclick = () => { order = deck.map((c) => c.i); filtered = false; idx = 0; renderCard(); };
+$("reverse").onchange = renderCard;
+$("setSel").onchange = loadSet;
+document.addEventListener("keydown", (e) => {
+  if ($("cardsView").hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+  if (e.key === "ArrowRight") move(1);
+  if (e.key === "ArrowLeft") move(-1);
+});
+
+// ---------- Quiz ----------
+let quiz = [], qi = 0, score = 0, missed = [];
+function startQuiz() {
+  const rev = $("reverse").checked;
+  const cards = shuffleArr(deck).slice(0, Math.min(10, deck.length));
+  quiz = cards.map((c) => {
+    const prompt = rev ? c.back : c.front, answer = rev ? c.front : c.back;
+    const pool = [...new Set(deck.map((d) => (rev ? d.front : d.back)).filter((a) => a !== answer))];
+    const choices = shuffleArr([answer, ...shuffleArr(pool).slice(0, 3)]);
+    return { prompt, answer, choices };
+  });
+  qi = 0; score = 0; missed = [];
+  renderQ();
+}
+function renderQ() {
+  const body = $("quizBody");
+  $("quizProg").style.width = (qi / quiz.length * 100) + "%";
+  if (qi >= quiz.length) {
+    const pct = Math.round(score / quiz.length * 100);
+    body.innerHTML = `<div style="text-align:center">
+      <p class="eyebrow">Quiz complete</p><p class="score-big">${score} / ${quiz.length}</p>
+      <p>${pct === 100 ? "Perfect score! 🎉" : pct >= 80 ? "Great work!" : pct >= 60 ? "Getting there. Review the ones you missed." : "Keep practicing with the flashcards, then try again."}</p>
+      <button class="btn btn-primary" id="again">Take another quiz</button>
+      ${missed.length ? `<div class="missed card" style="margin-top:20px"><h3>Review these</h3><ul>${missed.map((m) => `<li>${m.prompt} → <strong>${m.answer}</strong></li>`).join("")}</ul></div>` : ""}
+    </div>`;
+    math(body);
+    $("again").onclick = startQuiz;
+    return;
+  }
+  const q = quiz[qi];
+  body.innerHTML = `<p class="eyebrow">Question ${qi + 1} of ${quiz.length} · Score ${score}</p>
+    <div class="quiz-q">${q.prompt}</div>
+    <div class="choices">${q.choices.map((c, i) => `<button class="choice" data-i="${i}">${c}</button>`).join("")}</div>
+    <div id="qfb" style="margin-top:14px"></div>`;
+  math(body);
+  body.querySelectorAll(".choice").forEach((b) => b.onclick = () => {
+    const pick = q.choices[+b.dataset.i];
+    const right = pick === q.answer;
+    if (right) score++; else missed.push(q);
+    body.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (q.choices[+x.dataset.i] === q.answer) x.classList.add("correct");
+    });
+    if (!right) b.classList.add("wrong");
+    $("qfb").innerHTML = `<div class="feedback ${right ? "good" : "bad"}">${right ? "Correct!" : "Not quite. The correct answer is highlighted."}</div>
+      <p style="text-align:right;margin-top:12px"><button class="btn btn-primary" id="nextQ">${qi + 1 < quiz.length ? "Next question ›" : "See results"}</button></p>`;
+    $("nextQ").onclick = () => { qi++; renderQ(); };
+    $("nextQ").focus();
+  });
+}
+
+function setMode(q) {
+  $("modeCards").setAttribute("aria-pressed", !q);
+  $("modeQuiz").setAttribute("aria-pressed", q);
+  $("cardsView").hidden = q; $("quizView").hidden = !q;
+  if (q) startQuiz();
+}
+$("modeCards").onclick = () => setMode(false);
+$("modeQuiz").onclick = () => setMode(true);
+
+window.addEventListener("load", () => { loadSet(); if (params.get("mode") === "quiz") setMode(true); });
+</script>
+</body>
+</html>

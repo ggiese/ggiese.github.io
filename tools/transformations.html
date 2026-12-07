@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Function Transformation Explorer · Mr. Giese's Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .tx { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0; }
+    .tx-graph { padding: 18px; border-right: 1px solid var(--line); }
+    .tx-graph canvas { width: 100%; aspect-ratio: 1 / 1; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; touch-action: none; }
+    .tx-side { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .eqn { font-size: 1.35rem; text-align: center; background: var(--green-100); border-radius: 8px; padding: 12px; min-height: 58px; }
+    .slider { display: grid; grid-template-columns: 26px 1fr 54px; gap: 10px; align-items: center; }
+    .slider b { font-family: var(--font-head); font-style: italic; font-size: 1.2rem; color: var(--green-800); }
+    .slider output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--green-700); }
+    .desc { margin: 0; padding-left: 18px; font-size: .95rem; }
+    .desc li { margin-bottom: 4px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 10px; }
+    .legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+    @media (max-width: 860px) { .tx { grid-template-columns: 1fr; } .tx-graph { border-right: 0; border-bottom: 1px solid var(--line); } }
+  </style>
+</head>
+<body data-root="../" data-page="tools">
+<div id="site-header"></div>
+
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Study Tools</a> › Transformation Explorer</div>
+    <h1>Function Transformation Explorer</h1>
+    <p>See how \(y = a\,f\big(b(x - h)\big) + k\) moves a graph. Use the sliders, then switch to Challenge mode and match the mystery graph.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="container">
+    <div class="tool-shell">
+      <div class="tool-toolbar">
+        <label for="fn">Parent function</label>
+        <select id="fn"></select>
+        <div class="seg" role="group" aria-label="Mode">
+          <button id="mExplore" aria-pressed="true">Explore</button>
+          <button id="mChallenge" aria-pressed="false">Challenge</button>
+        </div>
+        <span style="flex:1"></span>
+        <button class="btn btn-outline btn-sm" id="resetBtn">Reset sliders</button>
+      </div>
+      <div class="tx">
+        <div class="tx-graph">
+          <canvas id="cv" aria-label="Graph of the function"></canvas>
+          <div class="legend">
+            <span><i style="border-color:#9aa8a0;border-top-style:dashed"></i>Parent \(y = f(x)\)</span>
+            <span><i style="border-color:#0f5a34"></i>Your graph</span>
+            <span id="legTarget" hidden><i style="border-color:#f0b323;border-top-width:5px"></i>Mystery graph</span>
+          </div>
+        </div>
+        <div class="tx-side">
+          <div class="eqn" id="eqn"></div>
+          <div id="sliders"></div>
+          <div id="challengeBox" hidden>
+            <div class="notice"><p><strong>Challenge:</strong> move the sliders until your green graph lies on top of the gold mystery graph.</p></div>
+            <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn btn-primary btn-sm" id="checkBtn">Check match</button>
+              <button class="btn btn-outline btn-sm" id="revealBtn">Reveal equation</button>
+              <button class="btn btn-gold btn-sm" id="newBtn">New mystery graph</button>
+            </p>
+            <div id="cfb"></div>
+            <p style="font-size:.9rem;color:var(--muted);margin:8px 0 0">Score: <strong id="cScore">0</strong> matched</p>
+          </div>
+          <div id="exploreBox">
+            <h3 style="margin-bottom:6px">What's happening</h3>
+            <ul class="desc" id="desc"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const math = (el) => { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "\\(", right: "\\)", display: false }], throwOnError: false }); };
+
+// Parent functions. tex(u) writes f(u) in TeX.
+const FUNCS = {
+  quad:  { name: "Quadratic  y = x²",   f: (x) => x * x,           tex: (u) => (u === "x" ? "x^2" : `\\left(${u}\\right)^2`) },
+  abs:   { name: "Absolute value  y = |x|", f: Math.abs,           tex: (u) => `\\left|${u}\\right|` },
+  sqrt:  { name: "Square root  y = √x",  f: (x) => (x < 0 ? NaN : Math.sqrt(x)), tex: (u) => `\\sqrt{${u}}` },
+  cubic: { name: "Cubic  y = x³",        f: (x) => x * x * x,       tex: (u) => (u === "x" ? "x^3" : `\\left(${u}\\right)^3`) },
+  exp:   { name: "Exponential  y = 2ˣ",  f: (x) => 2 ** x,          tex: (u) => `2^{${u}}` },
+  recip: { name: "Reciprocal  y = 1/x",  f: (x) => 1 / x,           tex: (u) => `\\dfrac{1}{${u}}` },
+  sin:   { name: "Sine  y = sin x",      f: Math.sin,               tex: (u) => (u === "x" ? "\\sin x" : `\\sin\\left(${u}\\right)`) },
+};
+for (const [id, F] of Object.entries(FUNCS)) { const o = document.createElement("option"); o.value = id; o.textContent = F.name; $("fn").appendChild(o); }
+const params = new URLSearchParams(location.search);
+if (FUNCS[params.get("f")]) $("fn").value = params.get("f");
+
+const SL = [
+  { k: "a", min: -4, max: 4, step: 0.5, v: 1 },
+  { k: "b", min: -4, max: 4, step: 0.5, v: 1 },
+  { k: "h", min: -8, max: 8, step: 0.5, v: 0 },
+  { k: "k", min: -8, max: 8, step: 0.5, v: 0 },
+];
+$("sliders").innerHTML = SL.map((s) => `<div class="slider"><b>${s.k}</b><input type="range" id="r${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}" aria-label="${s.k}"><output id="o${s.k}">${s.v}</output></div>`).join("");
+const P = () => { const p = {}; SL.forEach((s) => (p[s.k] = +$("r" + s.k).value)); return p; };
+SL.forEach((s) => $("r" + s.k).addEventListener("input", () => {
+  if (s.k === "b" && +$("rb").value === 0) $("rb").value = $("rb").dataset.last > 0 ? -0.5 : 0.5; // b can't be 0
+  $("rb").dataset.last = $("rb").value;
+  update();
+}));
+
+let target = null, challenge = false, score = 0;
+const cv = $("cv"), ctx = cv.getContext("2d");
+const XR = 10; // view is -10..10 on both axes
+
+function evalT(fn, p, x) { return p.a * FUNCS[fn].f(p.b * (x - p.h)) + p.k; }
+
+function fmt(n) { return `${n}`; }
+function texFor(fn, p) {
+  const a = p.a, b = p.b, h = p.h, k = p.k;
+  let inner = h === 0 ? "x" : `x ${h > 0 ? "-" : "+"} ${fmt(Math.abs(h))}`;
+  if (b !== 1) inner = b === -1 ? `-${h === 0 ? "x" : `(${inner})`}` : `${fmt(b)}${h === 0 ? "x" : `(${inner})`}`;
+  let s = FUNCS[fn].tex(inner);
+  if (a === 0) s = "0";
+  else if (a === -1) s = "-" + s;
+  else if (a !== 1) s = fmt(a) + s;
+  if (k !== 0 && a !== 0) s += ` ${k > 0 ? "+" : "-"} ${fmt(Math.abs(k))}`;
+  else if (a === 0) s = fmt(k);
+  return `\\(y = ${s}\\)`;
+}
+
+function describe(p) {
+  const out = [];
+  if (p.a < 0) out.push("Reflected over the <strong>x-axis</strong> (a is negative).");
+  if (Math.abs(p.a) > 1) out.push(`Vertical <strong>stretch</strong> by a factor of ${Math.abs(p.a)}.`);
+  if (Math.abs(p.a) < 1 && p.a !== 0) out.push(`Vertical <strong>compression</strong> by a factor of ${Math.abs(p.a)}.`);
+  if (p.a === 0) out.push("a = 0 flattens the graph to a horizontal line.");
+  if (p.b < 0) out.push("Reflected over the <strong>y-axis</strong> (b is negative).");
+  if (Math.abs(p.b) > 1) out.push(`Horizontal <strong>compression</strong> by a factor of 1/${Math.abs(p.b)}.`);
+  if (Math.abs(p.b) < 1) out.push(`Horizontal <strong>stretch</strong> by a factor of ${1 / Math.abs(p.b)}.`);
+  if (p.h) out.push(`Shifted <strong>${p.h > 0 ? "right" : "left"} ${Math.abs(p.h)}</strong>.`);
+  if (p.k) out.push(`Shifted <strong>${p.k > 0 ? "up" : "down"} ${Math.abs(p.k)}</strong>.`);
+  return out.length ? out : ["This is the parent function. Move a slider to transform it."];
+}
+
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.width * dpr);
+  draw();
+}
+function draw() {
+  const W = cv.width, H = cv.height, s = W / (2 * XR);
+  const X = (x) => (x + XR) * s, Y = (y) => H - (y + XR) * s;
+  ctx.clearRect(0, 0, W, H);
+  // grid
+  ctx.lineWidth = 1;
+  for (let i = -XR; i <= XR; i++) {
+    ctx.strokeStyle = i === 0 ? "#1c2420" : i % 5 === 0 ? "#c9d3cd" : "#eaefec";
+    ctx.lineWidth = i === 0 ? 1.6 * (W / 600) : 1;
+    ctx.beginPath(); ctx.moveTo(X(i), 0); ctx.lineTo(X(i), H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(i)); ctx.lineTo(W, Y(i)); ctx.stroke();
+  }
+  ctx.fillStyle = "#59655e"; ctx.font = `${12 * (W / 600)}px "Source Sans 3", sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let i = -XR + 2; i < XR; i += 2) if (i) ctx.fillText(i, X(i), Y(0) + 4);
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let i = -XR + 2; i < XR; i += 2) if (i) ctx.fillText(i, X(0) - 5, Y(i));
+
+  const fn = $("fn").value;
+  const plot = (g, color, width, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width * (W / 600); ctx.setLineDash(dash.map((d) => d * (W / 600)));
+    ctx.beginPath(); let pen = false, lastY = null;
+    const N = 1200;
+    for (let i = 0; i <= N; i++) {
+      const x = -XR + (2 * XR * i) / N, y = g(x);
+      if (!isFinite(y) || Math.abs(y) > 60 || (lastY !== null && Math.abs(y - lastY) > 25)) { pen = false; lastY = isFinite(y) ? y : null; continue; }
+      if (!pen) { ctx.moveTo(X(x), Y(y)); pen = true; } else ctx.lineTo(X(x), Y(y));
+      lastY = y;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  plot(FUNCS[fn].f, "#9aa8a0", 2, [6, 5]);
+  if (challenge && target) plot((x) => evalT(fn, target, x), "rgba(240,179,35,.85)", 7, []);
+  const p = P();
+  plot((x) => evalT(fn, p, x), "#0f5a34", 3, []);
+  // mark the (h, k) anchor point
+  if (!challenge) {
+    ctx.fillStyle = "#f0b323"; ctx.strokeStyle = "#0a4528"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p.h), Y(p.k), 6 * (W / 600), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+
+function update() {
+  const p = P();
+  SL.forEach((s) => ($("o" + s.k).textContent = p[s.k]));
+  $("eqn").innerHTML = texFor($("fn").value, p); math($("eqn"));
+  $("desc").innerHTML = describe(p).map((d) => `<li>${d}</li>`).join("");
+  draw();
+}
+
+function resetSliders() { SL.forEach((s) => ($("r" + s.k).value = s.v)); update(); }
+
+function newTarget() {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const fn = $("fn").value;
+  target = {
+    a: pick([1, 1, -1, 2, -2, 0.5, 3]),
+    b: fn === "sin" ? pick([1, 2, 0.5]) : pick([1, 1, 1, -1, 2]),
+    h: pick([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]),
+    k: pick([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]),
+  };
+  $("cfb").innerHTML = ""; resetSliders();
+}
+function matches() {
+  const fn = $("fn").value, p = P();
+  let n = 0;
+  for (let x = -9.75; x <= 9.75; x += 0.25) {
+    const y1 = evalT(fn, p, x), y2 = evalT(fn, target, x);
+    const v1 = isFinite(y1), v2 = isFinite(y2);
+    if (v1 !== v2) return false;
+    if (v1 && Math.abs(y1 - y2) > 1e-6) return false;
+    if (v1) n++;
+  }
+  return n > 0;
+}
+
+function setMode(c) {
+  challenge = c;
+  $("mExplore").setAttribute("aria-pressed", !c); $("mChallenge").setAttribute("aria-pressed", c);
+  $("challengeBox").hidden = !c; $("exploreBox").hidden = c; $("legTarget").hidden = !c;
+  if (c) newTarget(); else { target = null; update(); }
+}
+$("mExplore").onclick = () => setMode(false);
+$("mChallenge").onclick = () => setMode(true);
+$("resetBtn").onclick = resetSliders;
+$("fn").onchange = () => { history.replaceState(null, "", "?f=" + $("fn").value); challenge ? newTarget() : update(); };
+$("newBtn").onclick = newTarget;
+$("checkBtn").onclick = () => {
+  if (matches()) { score++; $("cScore").textContent = score; $("cfb").innerHTML = `<div class="feedback good" style="margin-top:10px">Matched! The equation is ${texFor($("fn").value, P())}</div>`; }
+  else $("cfb").innerHTML = `<div class="feedback bad" style="margin-top:10px">Not quite. Look at where the graphs differ: is it a shift, a stretch, or a reflection?</div>`;
+  math($("cfb"));
+};
+$("revealBtn").onclick = () => { $("cfb").innerHTML = `<div class="feedback bad" style="margin-top:10px">Mystery graph: ${texFor($("fn").value, target)}</div>`; math($("cfb")); };
+
+window.addEventListener("resize", resize);
+window.addEventListener("load", () => { math(document.querySelector(".page-banner")); math(document.querySelector(".legend")); resize(); update(); });
+</script>
+</body>
+</html>
