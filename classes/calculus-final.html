@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculus Final Review · Mr. Giese's Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    table.data td:last-child a { white-space: nowrap; }
+    .plan li { margin-bottom: 8px; }
+    @media (max-width: 720px) { table.data th:first-child, table.data td:first-child { display: none; } }
+  </style>
+</head>
+<body data-root="../" data-page="classes">
+<div id="site-header"></div>
+
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> › <a href="calculus.html">Calculus</a> › Final Review</div>
+    <h1>Calculus Final Review</h1>
+    <p>Chapters 1–3 (except 3.9), the derivative sections of Chapter 5, and L'Hôpital's Rule (8.7). Every practice link gives unlimited problems with instant checking and worked solutions.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="container with-sidebar">
+    <div>
+      <div class="card" style="margin-bottom:22px;border-top:5px solid var(--gold-500)">
+        <div class="card-title"><h2>Start here</h2></div>
+        <p style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-gold" href="../tools/practice.html?mode=test&amp;exam=calc">Take a mock final</a>
+          <a class="btn btn-primary" href="../tools/practice.html?mode=mix&amp;exam=calc">Review Mix (all topics)</a>
+          <a class="btn btn-outline" href="../tools/derivative-explorer.html">Derivative Explorer</a>
+        </p>
+        <ol class="plan">
+          <li><strong>Find your weak spots.</strong> Take a 25-question mock final. The results page lists your topics from weakest to strongest.</li>
+          <li><strong>Practice those topics</strong> until you can get 3 in a row. Read the worked solution whenever you miss one.</li>
+          <li><strong>Learn the formulas and theorems</strong> with the flashcards (sidebar).</li>
+          <li><strong>Retake the mock final.</strong> You get new problems every time.</li>
+        </ol>
+      </div>
+
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title"><h2 style="font-size:1.2rem">Chapter 1: Limits and Their Properties</h2></div>
+        <table class="data">
+          <thead><tr><th style="width:56px">§</th><th>Section and what to know</th><th style="width:34%">Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1.1</strong></td><td><strong>A Preview of Calculus</strong><br><span style="color:var(--muted);font-size:.93rem">The tangent line problem and the area problem; why limits are needed.</span></td><td><a href="../tools/derivative-explorer.html?f=cubic">Explorer: secant → tangent</a></td></tr>
+            <tr><td><strong>1.2</strong></td><td><strong>Finding Limits Graphically and Numerically</strong><br><span style="color:var(--muted);font-size:.93rem">Estimate limits from tables and graphs; recognize when a limit fails to exist (jumps, unbounded behavior, oscillation).</span></td><td><a href="../tools/flashcards.html?set=calc-limits">Flashcards: limits</a></td></tr>
+            <tr><td><strong>1.3</strong></td><td><strong>Evaluating Limits Analytically</strong><br><span style="color:var(--muted);font-size:.93rem">Direct substitution, factor and cancel, rationalize, and the special trig limits.</span></td><td><a href="../tools/practice.html?topic=limits-analytic">Practice</a></td></tr>
+            <tr><td><strong>1.4</strong></td><td><strong>Continuity and One-Sided Limits</strong><br><span style="color:var(--muted);font-size:.93rem">The three conditions for continuity, one-sided limits, removable vs. nonremovable discontinuities, the Intermediate Value Theorem.</span></td><td><a href="../tools/practice.html?topic=continuity">Practice</a></td></tr>
+            <tr><td><strong>1.5</strong></td><td><strong>Infinite Limits</strong><br><span style="color:var(--muted);font-size:.93rem">Limits that are ±∞ and vertical asymptotes; check the sign from each side.</span></td><td><a href="../tools/practice.html?topic=infinite-limits">Practice</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title"><h2 style="font-size:1.2rem">Chapter 2: Differentiation</h2></div>
+        <table class="data">
+          <thead><tr><th style="width:56px">§</th><th>Section and what to know</th><th style="width:34%">Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>2.1</strong></td><td><strong>The Derivative and the Tangent Line Problem</strong><br><span style="color:var(--muted);font-size:.93rem">The limit definition of the derivative; slope and equation of the tangent line.</span></td><td><a href="../tools/practice.html?topic=tangent-slope">Practice: slope</a> · <a href="../tools/practice.html?topic=tangent-line">Practice: tangent line</a> · <a href="../tools/derivative-explorer.html?f=quartic">Explorer</a></td></tr>
+            <tr><td><strong>2.2</strong></td><td><strong>Basic Differentiation Rules and Rates of Change</strong><br><span style="color:var(--muted);font-size:.93rem">Power, constant multiple, sum rules; derivatives of sin and cos; velocity.</span></td><td><a href="../tools/practice.html?topic=power-rule">Practice: power rule</a> · <a href="../tools/practice.html?topic=derivative-rules">Practice: mixed rules</a></td></tr>
+            <tr><td><strong>2.3</strong></td><td><strong>Product and Quotient Rules and Higher-Order Derivatives</strong><br><span style="color:var(--muted);font-size:.93rem">Product and quotient rules, the other trig derivatives, second derivatives and acceleration.</span></td><td><a href="../tools/practice.html?topic=product-quotient">Practice</a></td></tr>
+            <tr><td><strong>2.4</strong></td><td><strong>The Chain Rule</strong><br><span style="color:var(--muted);font-size:.93rem">Derivative of a composition: outside derivative times inside derivative.</span></td><td><a href="../tools/practice.html?topic=chain-rule">Practice</a></td></tr>
+            <tr><td><strong>2.5</strong></td><td><strong>Implicit Differentiation</strong><br><span style="color:var(--muted);font-size:.93rem">Differentiate both sides, attach dy/dx to y-terms, solve for dy/dx.</span></td><td><a href="../tools/practice.html?topic=implicit">Practice</a></td></tr>
+            <tr><td><strong>2.6</strong></td><td><strong>Related Rates</strong><br><span style="color:var(--muted);font-size:.93rem">Relate the quantities, differentiate with respect to t, then substitute.</span></td><td><a href="../tools/practice.html?topic=related-rates">Practice</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title"><h2 style="font-size:1.2rem">Chapter 3: Applications of Differentiation (not 3.9)</h2></div>
+        <table class="data">
+          <thead><tr><th style="width:56px">§</th><th>Section and what to know</th><th style="width:34%">Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>3.1</strong></td><td><strong>Extrema on an Interval</strong><br><span style="color:var(--muted);font-size:.93rem">Critical numbers; the closed interval method for absolute extrema.</span></td><td><a href="../tools/practice.html?topic=extrema-interval">Practice</a></td></tr>
+            <tr><td><strong>3.2</strong></td><td><strong>Rolle&#x27;s Theorem and the Mean Value Theorem</strong><br><span style="color:var(--muted);font-size:.93rem">Know the hypotheses; find the c the theorems guarantee.</span></td><td><a href="../tools/practice.html?topic=mvt">Practice</a></td></tr>
+            <tr><td><strong>3.3</strong></td><td><strong>Increasing and Decreasing Functions and the First Derivative Test</strong><br><span style="color:var(--muted);font-size:.93rem">Sign of f′ → increasing/decreasing; sign changes → relative max/min.</span></td><td><a href="../tools/practice.html?topic=increasing-decreasing">Practice</a> · <a href="../tools/derivative-explorer.html?f=cubic">Explorer</a></td></tr>
+            <tr><td><strong>3.4</strong></td><td><strong>Concavity and the Second Derivative Test</strong><br><span style="color:var(--muted);font-size:.93rem">Sign of f″ → concavity; inflection points; the Second Derivative Test.</span></td><td><a href="../tools/practice.html?topic=concavity">Practice</a> · <a href="../tools/derivative-explorer.html?f=gauss">Explorer</a></td></tr>
+            <tr><td><strong>3.5</strong></td><td><strong>Limits at Infinity</strong><br><span style="color:var(--muted);font-size:.93rem">Horizontal asymptotes; compare degrees; watch the sign as x → −∞.</span></td><td><a href="../tools/practice.html?topic=limits-infinity">Practice</a></td></tr>
+            <tr><td><strong>3.6</strong></td><td><strong>A Summary of Curve Sketching</strong><br><span style="color:var(--muted);font-size:.93rem">Put it together: intercepts, asymptotes, extrema, concavity, inflection points.</span></td><td><a href="../tools/practice.html?topic=curve-asymptotes">Practice: asymptotes</a> · <a href="../tools/derivative-explorer.html?f=rat">Explorer</a></td></tr>
+            <tr><td><strong>3.7</strong></td><td><strong>Optimization Problems</strong><br><span style="color:var(--muted);font-size:.93rem">Write one-variable formulas, find the domain, then use derivatives to find the best value.</span></td><td><a href="../tools/practice.html?topic=optimization">Practice</a></td></tr>
+            <tr><td><strong>3.8</strong></td><td><strong>Newton&#x27;s Method</strong><br><span style="color:var(--muted);font-size:.93rem">x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>)/f′(x<sub>n</sub>), and when it fails.</span></td><td><a href="../tools/practice.html?topic=newtons-method">Practice</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title"><h2 style="font-size:1.2rem">Chapter 5: Logarithmic, Exponential and Other Transcendental Functions (derivatives only)</h2></div>
+        <table class="data">
+          <thead><tr><th style="width:56px">§</th><th>Section and what to know</th><th style="width:34%">Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>5.1</strong></td><td><strong>The Natural Logarithmic Function: Differentiation</strong><br><span style="color:var(--muted);font-size:.93rem">d/dx ln u = u′/u; expand with log properties first; logarithmic differentiation.</span></td><td><a href="../tools/practice.html?topic=ln-derivatives">Practice</a> · <a href="../tools/derivative-explorer.html?f=lnx">Explorer</a></td></tr>
+            <tr><td><strong>5.3</strong></td><td><strong>Inverse Functions</strong><br><span style="color:var(--muted);font-size:.93rem">One-to-one functions; the derivative of an inverse: 1/f′(b) where f(b) = a.</span></td><td><a href="../tools/practice.html?topic=inverse-derivative">Practice</a></td></tr>
+            <tr><td><strong>5.4</strong></td><td><strong>Exponential Functions: Differentiation</strong><br><span style="color:var(--muted);font-size:.93rem">d/dx e<sup>u</sup> = e<sup>u</sup>·u′ (integration is not on the final).</span></td><td><a href="../tools/practice.html?topic=exp-derivatives">Practice</a> · <a href="../tools/derivative-explorer.html?f=xexp">Explorer</a></td></tr>
+            <tr><td><strong>5.5</strong></td><td><strong>Bases Other Than e</strong><br><span style="color:var(--muted);font-size:.93rem">Derivatives of a<sup>u</sup> and log<sub>a</sub> u; logarithmic differentiation for x<sup>x</sup>.</span></td><td><a href="../tools/practice.html?topic=other-bases">Practice</a></td></tr>
+            <tr><td><strong>5.6</strong></td><td><strong>Inverse Trigonometric Functions: Differentiation</strong><br><span style="color:var(--muted);font-size:.93rem">Derivatives of arcsin, arccos, arctan and the others.</span></td><td><a href="../tools/practice.html?topic=inverse-trig-derivatives">Practice</a> · <a href="../tools/derivative-explorer.html?f=arctan">Explorer</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title"><h2 style="font-size:1.2rem">Section 8.7: Indeterminate Forms and L&#x27;Hôpital&#x27;s Rule</h2></div>
+        <table class="data">
+          <thead><tr><th style="width:56px">§</th><th>Section and what to know</th><th style="width:34%">Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>8.7</strong></td><td><strong>Indeterminate Forms and L&#x27;Hôpital&#x27;s Rule</strong><br><span style="color:var(--muted);font-size:.93rem">Only for 0/0 or ∞/∞; rewrite other indeterminate forms first.</span></td><td><a href="../tools/practice.html?topic=lhopital">Practice</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice">
+        <p><strong>Not on the final:</strong> 3.9 Differentials, 5.2 (integration with logs), integration in 5.4–5.5, 5.7 (inverse trig integration), 5.8 Hyperbolic Functions, and the rest of Chapter 8.</p>
+      </div>
+    </div>
+
+    <aside class="stack">
+      <div class="card">
+        <div class="card-title"><h3>Flashcards</h3></div>
+        <ul class="link-list">
+          <li><a href="../tools/flashcards.html?set=calc-limits">Limits &amp; continuity</a></li>
+          <li><a href="../tools/flashcards.html?set=calc-derivatives">Derivative rules</a></li>
+          <li><a href="../tools/flashcards.html?set=calc-applications">Derivatives &amp; their applications</a></li>
+          <li><a href="../tools/flashcards.html?set=calc-log-exp-inverse">Logs, exponentials &amp; inverses</a></li>
+          <li><a href="../tools/flashcards.html?set=trig-unit-circle">Unit circle values</a></li>
+        </ul>
+        <p style="margin-top:10px;font-size:.9rem;color:var(--muted)">Each set also has a quiz mode.</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>Mock final by chapter</h3></div>
+        <ul class="link-list">
+          <li><a href="../tools/practice.html?mode=test&amp;exam=calc&amp;ch=1">Chapter 1 only</a></li>
+          <li><a href="../tools/practice.html?mode=test&amp;exam=calc&amp;ch=2">Chapter 2 only</a></li>
+          <li><a href="../tools/practice.html?mode=test&amp;exam=calc&amp;ch=3">Chapter 3 only</a></li>
+          <li><a href="../tools/practice.html?mode=test&amp;exam=calc&amp;ch=5,8">Chapter 5 &amp; L'Hôpital</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>Helpful Links</h3></div>
+        <ul class="link-list">
+          <li><a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos Graphing Calculator</a></li>
+          <li><a href="calculus.html">Calculus class page</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ portfolio.html             Student project portfolio (Scratch, App Inventor, Pyt
 classes/
   algebra-2.html           Advanced Algebra: units, assignment sheets, resources
   calculus.html            Calculus
+  calculus-final.html      Calculus final study guide (section by section)
   applied-algebra.html     Applied Algebra
   cs-principles.html       PLTW Computer Science Principles (not in the menu; kept for reference)
 tools/
@@ -20,6 +21,7 @@ tools/
   practice.html            Practice problem generator: Practice, Review Mix and Mock Test modes
   practice-topics.js       ← all practice problem types live here
   transformations.html     Function transformation explorer + challenge mode
+  derivative-explorer.html Graphs f, f′, f″ with tangent/secant lines, extrema and inflection points
 assets/
   css/site.css             Colors, fonts, layout for every page
   js/site.js               ← header menu, footer, contact info for every page
@@ -44,7 +46,7 @@ my_website/                The original 2016 site, kept as an archive (old links
 
 **Add a flashcard set:** open `tools/sets.js`, copy one set, give it a new id, and edit the cards. Each card is `["front", "back"]`. Math goes between `\\(` and `\\)`, for example `"\\(x^2\\)"`. Link to it with `tools/flashcards.html?set=your-new-id`. Add the link to `tools/index.html` and the class page so students can find it.
 
-**Add a practice topic:** in `tools/practice-topics.js`, copy one entry inside `TOPICS` (for example `slope`) and change the generator. Each one returns a `prompt`, the `fields` with correct answers, and an `explain` solution. Give it a `ch:` number to include it in Review Mix and Mock Test. Link with `tools/practice.html?topic=your-topic`, `?mode=mix` or `?mode=test`.
+**Add a practice topic:** in `tools/practice-topics.js`, copy one entry inside `TOPICS` (for example `slope`) and change the generator. Each one returns a `prompt`, the `fields` with correct answers, and an `explain` solution. Give it a `ch:` number to include it in the Advanced Algebra Review Mix and Mock Test, or `exam: "calc", ch:` for the Calculus final. Exams and their chapter boxes are listed in `EXAMS` at the top of the same file. Link with `tools/practice.html?topic=your-topic`, `?mode=mix` or `?mode=test`.
 
 **Link a tool to a specific setting:**
 - `tools/flashcards.html?set=calc-derivatives&mode=quiz` opens straight into a quiz

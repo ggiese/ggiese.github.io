@@ -35,6 +35,7 @@ const SITE = {
     { name: "Flashcards & Quizzes", href: "tools/flashcards.html" },
     { name: "Practice Problem Generator", href: "tools/practice.html" },
     { name: "Function Transformation Explorer", href: "tools/transformations.html" },
+    { name: "Derivative Explorer", href: "tools/derivative-explorer.html" },
   ],
   links: [
     // { name: "Google Classroom", href: "https://classroom.google.com" },  // ← add your own links like this

@@ -23,40 +23,72 @@
 <main id="main">
   <div class="container with-sidebar">
     <div>
-      <h2 class="sem-heading">Course Units</h2>
-      <!-- To add a link to a unit, copy an <li> line and change the text and href. -->
-      <details class="unit" open>
-        <summary><span class="num">Unit 1</span> Review</summary>
+      <div class="card" id="final-review" style="margin-bottom:22px;border-top:5px solid var(--gold-500)">
+        <div class="card-title"><h2>Final Review</h2></div>
+        <p>The final covers Chapters 1–3 (except 3.9), the derivative sections of Chapter 5, and L'Hôpital's Rule. Start with the study guide, then test yourself.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0">
+          <a class="btn btn-gold" href="calculus-final.html">Final study guide</a>
+          <a class="btn btn-primary" href="../tools/practice.html?mode=test&amp;exam=calc">Mock final</a>
+          <a class="btn btn-outline" href="../tools/practice.html?mode=mix&amp;exam=calc">Review Mix</a>
+        </p>
+      </div>
+      <h2 class="sem-heading" style="margin-top:0">Course Units</h2>
+      <details class="unit">
+        <summary><span class="num">Ch. 1</span> Limits and Their Properties</summary>
         <div class="unit-body"><ul>
-          <li><a href="../tools/transformations.html">Function Transformation Explorer</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=trig-unit-circle">Flashcards: unit circle</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=logs">Practice: evaluating logarithms</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=limits-analytic">1.3 Evaluating limits</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=continuity">1.4 Continuity & one-sided limits</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=infinite-limits">1.5 Infinite limits</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/flashcards.html?set=calc-limits">Flashcards: limits & continuity</a> <span class="tag gold">Study tool</span></li>
         </ul></div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 2</span> Derivatives</summary>
+        <summary><span class="num">Ch. 2</span> Differentiation</summary>
         <div class="unit-body"><ul>
+          <li><a href="../tools/practice.html?topic=tangent-line">2.1 Tangent lines</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=derivative-rules">2.2 Basic rules</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=product-quotient">2.3 Product & quotient rules</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=chain-rule">2.4 Chain rule</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=implicit">2.5 Implicit differentiation</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=related-rates">2.6 Related rates</a> <span class="tag gold">Study tool</span></li>
           <li><a href="../tools/flashcards.html?set=calc-derivatives">Flashcards: derivative rules</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=power-rule">Practice: power rule</a> <span class="tag gold">Study tool</span></li>
         </ul></div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 3</span> Applications of Derivatives</summary>
+        <summary><span class="num">Ch. 3</span> Applications of Differentiation</summary>
         <div class="unit-body"><ul>
-          <li><a href="../tools/practice.html?topic=tangent-slope">Practice: slope of the tangent line</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=extrema-interval">3.1 Extrema</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=mvt">3.2 Rolle's Theorem & MVT</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=increasing-decreasing">3.3 First Derivative Test</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=concavity">3.4 Concavity & Second Derivative Test</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=limits-infinity">3.5 Limits at infinity</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=optimization">3.7 Optimization</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=newtons-method">3.8 Newton's Method</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/derivative-explorer.html">Derivative Explorer</a> <span class="tag gold">Study tool</span></li>
         </ul></div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 4</span> Antiderivatives &amp; Integrals</summary>
+        <summary><span class="num">Ch. 4</span> Integration</summary>
         <div class="unit-body"><ul>
           <li><a href="../tools/flashcards.html?set=calc-integrals">Flashcards: basic integrals</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=definite-integral">Practice: definite integrals of polynomials</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=definite-integral">Practice: definite integrals</a> <span class="tag gold">Study tool</span></li>
         </ul></div>
       </details>
       <details class="unit">
-        <summary><span class="num">Unit 5</span> Applications of Integrals</summary>
+        <summary><span class="num">Ch. 5</span> Logarithmic, Exponential &amp; Other Transcendental Functions</summary>
         <div class="unit-body"><ul>
-          <li><em>Materials coming soon.</em></li>
+          <li><a href="../tools/practice.html?topic=ln-derivatives">5.1 Derivatives of ln x</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=inverse-derivative">5.3 Inverse functions</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=exp-derivatives">5.4 Exponential derivatives</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=other-bases">5.5 Other bases</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/practice.html?topic=inverse-trig-derivatives">5.6 Inverse trig derivatives</a> <span class="tag gold">Study tool</span></li>
+          <li><a href="../tools/flashcards.html?set=calc-log-exp-inverse">Flashcards: logs, exponentials & inverses</a> <span class="tag gold">Study tool</span></li>
+        </ul></div>
+      </details>
+      <details class="unit">
+        <summary><span class="num">§ 8.7</span> Indeterminate Forms and L'Hôpital's Rule</summary>
+        <div class="unit-body"><ul>
+          <li><a href="../tools/practice.html?topic=lhopital">Practice: L'Hôpital's Rule</a> <span class="tag gold">Study tool</span></li>
         </ul></div>
       </details>
     </div>
