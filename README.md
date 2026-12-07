@@ -22,12 +22,11 @@ tools/
   practice-topics.js       ← all practice problem types live here
   transformations.html     Function transformation explorer + challenge mode
   derivative-explorer.html Graphs f, f′, f″ with tangent/secant lines, extrema and inflection points
+404.html                   "Page not found" page (also catches old 2016 links)
 assets/
   css/site.css             Colors, fonts, layout for every page
   js/site.js               ← header menu, footer, contact info for every page
   img/, files/             Images and downloadable files
-my_website/                The original 2016 site, kept as an archive (old links still work)
-214/, Test/                Old experiments, untouched
 ```
 
 ## Common edits
