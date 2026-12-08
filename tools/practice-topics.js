@@ -63,6 +63,7 @@ function poly(cs, v = "x") {
   return s || "0";
 }
 const cf = (v) => (v === 1 ? "" : v === -1 ? "-" : tnum(v));            // coefficient: 1x → x
+const pm = (v) => (v ? " " + sgn(v) : "");                              // " + 3", " - 3", or nothing for 0
 const xm = (p) => (p === 0 ? "x" : `x ${p > 0 ? "-" : "+"} ${Math.abs(p)}`); // x - p
 // Complex number a + bi in TeX
 function cx(a, b) {
@@ -77,13 +78,60 @@ function tiv(list) {
 }
 const COMPLEX_FIELDS = (a, b) => [{ label: "Real part a =", answer: a }, { label: "Imaginary part b =", answer: b }];
 
+const shuffleArr = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- pictures inside problems ---------- */
+// Coordinate grid (-10..10) with lines {m, b, dashed, color, shade: "above"|"below"} and points [[x, y], …]
+function gridSVG(lines = [], pts = []) {
+  const N = 10, S = 280, u = S / (2 * N), X = (x) => (x + N) * u, Y = (y) => (N - y) * u;
+  let g = "";
+  for (let i = -N; i <= N; i++) {
+    const c = i === 0 ? "#1c2420" : "#e3e9e5", w = i === 0 ? 1.6 : 1;
+    g += `<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${S}" stroke="${c}" stroke-width="${w}"/><line x1="0" y1="${Y(i)}" x2="${S}" y2="${Y(i)}" stroke="${c}" stroke-width="${w}"/>`;
+    if (i && i % 2 === 0 && Math.abs(i) < N) g += `<text x="${X(i)}" y="${Y(0) + 11}" font-size="8" text-anchor="middle" fill="#59655e">${i}</text><text x="${X(0) - 3}" y="${Y(i) + 3}" font-size="8" text-anchor="end" fill="#59655e">${i}</text>`;
+  }
+  for (const L of lines) {
+    const ya = L.m * -N - 2 + L.b, yb = L.m * N + 2 + L.b, color = L.color || "#0f5a34";
+    const y1 = L.m * (-N - 2) + L.b, y2 = L.m * (N + 2) + L.b;
+    if (L.shade) { const edge = L.shade === "above" ? N + 50 : -N - 50; g += `<polygon points="${X(-N - 2)},${Y(y1)} ${X(N + 2)},${Y(y2)} ${X(N + 2)},${Y(edge)} ${X(-N - 2)},${Y(edge)}" fill="${color}" fill-opacity="0.16"/>`; }
+    g += `<line x1="${X(-N - 2)}" y1="${Y(y1)}" x2="${X(N + 2)}" y2="${Y(y2)}" stroke="${color}" stroke-width="2.6"${L.dashed ? ' stroke-dasharray="7 5"' : ""}/>`;
+  }
+  for (const [x, y] of pts) g += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#f0b323" stroke="#0a4528" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="Coordinate graph" style="display:block;margin:12px auto 0;max-width:100%;height:auto;background:#fff;border:1px solid #d9e0dc;border-radius:6px"><defs><clipPath id="gc"><rect width="${S}" height="${S}"/></clipPath></defs><g clip-path="url(#gc)">${g}</g></svg>`;
+}
+// Number line around k with an open/closed circle and a ray to the left or right
+function numberLineSVG(k, closed, right) {
+  const W = 320, H = 64, lo = k - 6, hi = k + 6, X = (v) => 20 + ((v - lo) / (hi - lo)) * (W - 40), y = 30;
+  let g = `<line x1="8" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#1c2420" stroke-width="1.5"/>`;
+  for (let v = lo; v <= hi; v++) g += `<line x1="${X(v)}" y1="${y - 5}" x2="${X(v)}" y2="${y + 5}" stroke="#1c2420"/><text x="${X(v)}" y="${y + 20}" font-size="10" text-anchor="middle" fill="${v === k ? "#0a4528" : "#59655e"}" font-weight="${v === k ? 700 : 400}">${v}</text>`;
+  const end = right ? W - 10 : 10;
+  g += `<line x1="${X(k)}" y1="${y}" x2="${end}" y2="${y}" stroke="#177044" stroke-width="5"/>`;
+  g += right ? `<polygon points="${W - 4},${y} ${W - 16},${y - 7} ${W - 16},${y + 7}" fill="#177044"/>` : `<polygon points="4,${y} 16,${y - 7} 16,${y + 7}" fill="#177044"/>`;
+  g += `<circle cx="${X(k)}" cy="${y}" r="6.5" fill="${closed ? "#177044" : "#fff"}" stroke="#177044" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Number line" style="display:block;margin:12px auto 0;max-width:100%;height:auto">${g}</svg>`;
+}
+// A line with a "nice" slope rise/run whose points land on the grid
+function niceLine() {
+  let p, q, b, x1, y1;
+  do { q = pick([1, 1, 2, 3, 4]); p = RNZ(-6, 6); const g = gcd(p, q); p /= g; q /= g; b = R(-6, 6); x1 = q * R(-2, 1); y1 = b + (p * x1) / q; }
+  while (Math.abs(b + p) > 8 || Math.abs(y1) > 9 || Math.abs(y1 + p) > 9 || Math.abs(x1 + q) > 9);
+  return { m: p / q, b, x1, y1, x2: x1 + q, y2: y1 + p, rise: p, run: q };
+}
+// A line through (x, y) with a simple slope and a whole-number y-intercept
+function lineThrough(x, y) {
+  let m, b; do { m = pick([-3, -2, -1, 1, 2, 3, 0.5, -0.5]); b = y - m * x; } while (!Number.isInteger(b) || Math.abs(b) > 8);
+  return { m, b };
+}
+
 const TR = "Advanced Algebra · Test Review (Ch. 1–3, 5.1–5.4)";
 const CF = "Calculus · Final Review (Ch. 1–3, 5, 8.7)";
+const AA = "Applied Algebra · Final Review";
 
 /* Exams for Review Mix and Mock Test. A topic joins an exam with
    exam: "calc" and ch: N  (topics with only ch: N belong to "alg2"). */
 const EXAMS = {
   alg2: { title: "Advanced Algebra Test: Ch. 1–3 & 5.1–5.4", chapters: [[1, "Ch. 1"], [2, "Ch. 2"], [3, "Ch. 3"], [5, "5.1–5.4"]] },
+  applied: { title: "Applied Algebra Final", chapters: [[1, "Integers & order of operations"], [2, "Expressions"], [3, "Equations & inequalities"], [4, "Graphing"], [5, "Systems"]] },
   calc: { title: "Calculus Final: Ch. 1–3, 5 & 8.7", chapters: [[1, "Ch. 1 Limits"], [2, "Ch. 2 Derivatives"], [3, "Ch. 3 Applications"], [5, "Ch. 5 Log/Exp/Inverse"], [8, "8.7 L'Hôpital"]] },
 };
 
@@ -654,6 +702,312 @@ const TOPICS = {
       explain: `Ask: \\(${b}\\) to what power gives \\(${val}\\)? Since \\(${b}^{${k}} = ${val}\\), \\(\\log_{${b}} ${val} = ${k}\\).` };
     return { prompt: `Solve for \\(x\\): \\(\\log_{${b}} x = ${k}\\)`, fields: [{ label: "x =", answer: b ** k }],
       explain: `Rewrite in exponential form: \\(x = ${b}^{${k}} = ${val}\\).` };
+  }},
+
+  /* =======================================================
+     Applied Algebra — Final Review
+     Units: 1 integers & order of operations, 2 expressions,
+     3 equations & inequalities, 4 graphing, 5 systems
+     ======================================================= */
+
+  /* ---------- Unit 1: Integers & order of operations ---------- */
+
+  "integer-ops": { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Integer operations", gen() {
+    const kind = pick(["add", "add", "sub", "sub", "mul", "div", "three"]);
+    if (kind === "add") {
+      const a = RNZ(-20, 20), b = RNZ(-20, 20), v = a + b, same = Math.sign(a) === Math.sign(b);
+      return { prompt: `Find \\(${a} + ${par(b)}\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: same ? `Same signs: add the absolute values (${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(v)}) and keep the sign: \\(${v}\\).`
+          : `Different signs: subtract the absolute values (${Math.max(Math.abs(a), Math.abs(b))} − ${Math.min(Math.abs(a), Math.abs(b))} = ${Math.abs(v)}) and keep the sign of the number with the larger absolute value: \\(${v}\\).` };
+    }
+    if (kind === "sub") {
+      const a = RNZ(-20, 20), b = RNZ(-20, 20), v = a - b;
+      return { prompt: `Find \\(${a} - ${par(b)}\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `Subtracting means adding the opposite: \\(${a} - ${par(b)} = ${a} + ${par(-b)} = ${v}\\).` };
+    }
+    if (kind === "mul") {
+      const a = RNZ(-12, 12), b = RNZ(-12, 12), v = a * b;
+      return { prompt: `Find \\((${a})(${b})\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `\\(${Math.abs(a)} \\times ${Math.abs(b)} = ${Math.abs(v)}\\). ${Math.sign(a) === Math.sign(b) ? "Same signs give a <strong>positive</strong> product" : "Different signs give a <strong>negative</strong> product"}: \\(${v}\\).` };
+    }
+    if (kind === "div") {
+      const q = RNZ(-12, 12), b = RNZ(-9, 9), a = q * b;
+      return { prompt: `Find \\(${a} \\div ${par(b)}\\).`, fields: [{ label: "Answer", answer: q }],
+        explain: `\\(${Math.abs(a)} \\div ${Math.abs(b)} = ${Math.abs(q)}\\). ${Math.sign(a) === Math.sign(b) ? "Same signs give a <strong>positive</strong> quotient" : "Different signs give a <strong>negative</strong> quotient"}: \\(${q}\\).` };
+    }
+    const a = RNZ(-15, 15), b = RNZ(-15, 15), c = RNZ(-15, 15), v = a + b - c;
+    return { prompt: `Find \\(${a} + ${par(b)} - ${par(c)}\\).`, fields: [{ label: "Answer", answer: v }],
+      explain: `Work left to right. \\(${a} + ${par(b)} = ${a + b}\\). Then \\(${a + b} - ${par(c)} = ${a + b} + ${par(-c)} = ${v}\\).` };
+  }},
+
+  "order-ops-basic": { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Order of operations", gen() {
+    const kind = pick(["muladd", "squarediv", "distrib", "fraction", "negsquare"]);
+    if (kind === "muladd") {
+      const a = RNZ(-15, 15), b = R(2, 9), c = RNZ(-9, 9), v = a + b * c;
+      return { prompt: `Evaluate \\(${a} + ${b} \\times ${par(c)}\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `Multiply before adding: \\(${b} \\times ${par(c)} = ${b * c}\\). Then \\(${a} + ${par(b * c)} = ${v}\\).` };
+    }
+    if (kind === "squarediv") {
+      let a, b, c, d; do { a = R(-6, 8); b = R(-6, 8); d = (a - b) ** 2; c = pick([2, 3, 4, 5, 6, 8, 9].filter((k) => d % k === 0) || [1]); } while (a === b || !c);
+      const e = R(-10, 10), v = d / c + e;
+      return { prompt: `Evaluate \\((${a} - ${par(b)})^2 \\div ${c}${pm(e)}\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `Parentheses: \\(${a} - ${par(b)} = ${a - b}\\). Exponent: \\((${a - b})^2 = ${d}\\). Divide: \\(${d} \\div ${c} = ${d / c}\\). ${e ? `Then ${e < 0 ? "subtract" : "add"}: \\(${d / c}${pm(e)} = ${v}\\).` : ""}` };
+    }
+    if (kind === "distrib") {
+      const a = R(-10, 20), b = R(2, 6), c = RNZ(-8, 8), d = RNZ(-8, 8), v = a - b * (c + d);
+      return { prompt: `Evaluate \\(${a} - ${b}(${c} + ${par(d)})\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `Parentheses first: \\(${c} + ${par(d)} = ${c + d}\\). Multiply: \\(${b}(${c + d}) = ${b * (c + d)}\\). Subtract: \\(${a} - ${par(b * (c + d))} = ${v}\\).` };
+    }
+    if (kind === "fraction") {
+      let a, b, c, d; do { a = R(-12, 12); b = R(2, 6); c = RNZ(-6, 6); d = pick([2, 3, 4, 5, -2, -3]); } while ((a + b * c) % d !== 0);
+      const v = (a + b * c) / d;
+      return { prompt: `Evaluate \\(\\dfrac{${a} + ${b}(${c})}{${d}}\\).`, fields: [{ label: "Answer", answer: v }],
+        explain: `A fraction bar groups the top and bottom. Top: \\(${b}(${c}) = ${b * c}\\), then \\(${a} + ${par(b * c)} = ${a + b * c}\\). Divide: \\(${a + b * c} \\div ${par(d)} = ${v}\\).` };
+    }
+    const a = R(2, 9), b = RNZ(-10, 10), paren = Math.random() < 0.5, v = (paren ? a * a : -a * a) + b;
+    return { prompt: `Evaluate \\(${paren ? `(-${a})^2` : `-${a}^2`} ${sgn(b)}\\).`, fields: [{ label: "Answer", answer: v }],
+      explain: paren ? `The negative is inside the parentheses, so it is squared too: \\((-${a})^2 = ${a * a}\\). Then \\(${a * a} ${sgn(b)} = ${v}\\).`
+        : `Without parentheses, only ${a} is squared: \\(-${a}^2 = -(${a}^2) = -${a * a}\\). Then \\(-${a * a} ${sgn(b)} = ${v}\\).` };
+  }},
+
+  "evaluate-expressions": { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Evaluating expressions", gen() {
+    const x = RNZ(-6, 6), y = RNZ(-6, 6), kind = pick(["lin", "sq", "paren", "sq2"]);
+    let tex, v, steps;
+    if (kind === "lin") { const a = RNZ(-6, 6), b = RNZ(-6, 6); tex = `${term(a, "x")} ${b < 0 ? "-" : "+"} ${term(Math.abs(b), "y")}`; v = a * x + b * y; steps = `\\(${a}(${x}) + ${par(b)}(${y}) = ${a * x} + ${par(b * y)} = ${v}\\)`; }
+    else if (kind === "sq") { const a = RNZ(-3, 3), c = R(-9, 9); tex = `${term(a, "x^2")}${pm(c)}`; v = a * x * x + c; steps = `\\(${a}(${x})^2${pm(c)} = ${a}(${x * x})${pm(c)} = ${v}\\) (square first, then multiply)`; }
+    else if (kind === "paren") { const a = RNZ(-5, 5); tex = `${a}(x - y)`; v = a * (x - y); steps = `\\(${a}(${x} - ${par(y)}) = ${a}(${x - y}) = ${v}\\)`; }
+    else { const b = RNZ(-6, 6); tex = `x^2 ${b < 0 ? "+" : "-"} ${term(Math.abs(b), "x")}`; v = x * x - b * x; steps = `\\((${x})^2 - ${par(b)}(${x}) = ${x * x} - ${par(b * x)} = ${v}\\)`; }
+    return { prompt: `Evaluate \\(${tex}\\) when \\(x = ${x}\\)${tex.includes("y") ? ` and \\(y = ${y}\\)` : ""}.`, fields: [{ label: "Value", answer: v }],
+      explain: `Substitute, using parentheses around each value: ${steps}.` };
+  }},
+
+  /* ---------- Unit 2: Simplifying expressions ---------- */
+
+  "combine-like-terms": { course: AA, exam: "applied", ch: 2, name: "Unit 2 · Combining like terms", gen() {
+    const terms = [{ c: RNZ(-9, 9), x: true }, { c: RNZ(-9, 9), x: false }, { c: RNZ(-9, 9), x: true }, { c: RNZ(-9, 9), x: false }];
+    if (Math.random() < 0.4) terms.push({ c: RNZ(-9, 9), x: Math.random() < 0.5 });
+    const order = shuffleArr(terms);
+    const tex = order.map((t, i) => { const a = Math.abs(t.c), body = t.x ? (a === 1 ? "x" : `${a}x`) : `${a}`; return (i === 0 ? (t.c < 0 ? "-" : "") : t.c < 0 ? " - " : " + ") + body; }).join("");
+    const A = terms.filter((t) => t.x).reduce((s, t) => s + t.c, 0), B = terms.filter((t) => !t.x).reduce((s, t) => s + t.c, 0);
+    return { prompt: `Simplify \\(${tex}\\). Write the answer as \\(Ax + B\\).`,
+      fields: [{ label: "A (x coefficient) =", answer: A }, { label: "B (constant) =", answer: B }],
+      explain: `Group like terms. \\(x\\)-terms: ${terms.filter((t) => t.x).map((t) => par(t.c)).join(" + ")} = ${A}. Constants: ${terms.filter((t) => !t.x).map((t) => par(t.c)).join(" + ")} = ${B}. Answer: \\(${poly([A, B])}\\).` };
+  }},
+
+  distributive: { course: AA, exam: "applied", ch: 2, name: "Unit 2 · Distributive property", gen() {
+    const kind = pick(["one", "neg", "two", "two"]);
+    let tex, A, B, steps;
+    if (kind === "one") {
+      const a = RNZ(-8, 8), b = RNZ(-6, 6), c = RNZ(-9, 9); A = a * b; B = a * c;
+      tex = `${a}(${poly([b, c])})`; steps = `\\(${a}\\cdot ${term(b, "x")} = ${term(A, "x")}\\) and \\(${a}\\cdot ${par(c)} = ${B}\\)`;
+    } else if (kind === "neg") {
+      const b = RNZ(-6, 6), c = RNZ(-9, 9), d = R(-9, 9); A = -b; B = -c + d;
+      tex = `-(${poly([b, c])})${d ? " " + sgn(d) : ""}`; steps = `A negative sign in front of parentheses means multiply by \\(-1\\): every sign inside changes, giving \\(${poly([-b, -c])}\\)${d ? `. Then combine \\(${-c} ${sgn(d)} = ${B}\\)` : ""}`;
+    } else {
+      const a = RNZ(-6, 6), b = RNZ(-5, 5), c = RNZ(-9, 9), d = RNZ(-6, 6), e = RNZ(-5, 5), f = RNZ(-9, 9);
+      A = a * b + d * e; B = a * c + d * f;
+      tex = `${a}(${poly([b, c])}) ${d < 0 ? "-" : "+"} ${Math.abs(d) === 1 ? "" : Math.abs(d)}(${poly([e, f])})`;
+      steps = `Distribute each: \\(${poly([a * b, a * c])}\\) and \\(${poly([d * e, d * f])}\\). Combine like terms: \\(${a * b} + ${par(d * e)} = ${A}\\) and \\(${a * c} + ${par(d * f)} = ${B}\\)`;
+    }
+    return { prompt: `Simplify \\(${tex}\\). Write the answer as \\(Ax + B\\).`,
+      fields: [{ label: "A (x coefficient) =", answer: A }, { label: "B (constant) =", answer: B }],
+      explain: `${steps}. Answer: \\(${poly([A, B])}\\).` };
+  }},
+
+  /* ---------- Unit 3: Equations & inequalities ---------- */
+
+  "two-step-equations": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · One- and two-step equations", gen() {
+    const x = R(-12, 12), kind = pick(["add", "mul", "two", "two", "div"]);
+    if (kind === "add") { const b = RNZ(-15, 15), c = x + b;
+      return { prompt: `Solve \\(x ${sgn(b)} = ${c}\\).`, fields: [{ label: "x =", answer: x }],
+        explain: `${b > 0 ? `Subtract ${b}` : `Add ${-b}`} on both sides: \\(x = ${c}${pm(-b)} = ${x}\\).` }; }
+    if (kind === "mul") { const a = RNZ(-9, 9), c = a * x;
+      return { prompt: `Solve \\(${term(a, "x")} = ${c}\\).`, fields: [{ label: "x =", answer: x }],
+        explain: `Divide both sides by ${a}: \\(x = \\dfrac{${c}}{${a}} = ${x}\\).` }; }
+    if (kind === "div") { const a = pick([2, 3, 4, 5, -2, -3]), b = R(-9, 9), q = RNZ(-6, 6), xx = a * q, c = q + b;
+      return { prompt: `Solve \\(\\dfrac{x}{${a}}${pm(b)} = ${c}\\).`, fields: [{ label: "x =", answer: xx }],
+        explain: `${b ? `${b > 0 ? `Subtract ${b}` : `Add ${-b}`}: \\(\\dfrac{x}{${a}} = ${q}\\). ` : ""}Multiply both sides by ${a}: \\(x = ${q}\\cdot${par(a)} = ${xx}\\).` }; }
+    const a = RNZ(-9, 9), b = RNZ(-15, 15), c = a * x + b;
+    return { prompt: `Solve \\(${term(a, "x")} ${sgn(b)} = ${c}\\).`, fields: [{ label: "x =", answer: x }],
+      explain: `Undo the ${b > 0 ? "addition" : "subtraction"} first: \\(${term(a, "x")} = ${c} ${sgn(-b)} = ${c - b}\\). Then divide by ${a}: \\(x = ${x}\\).` };
+  }},
+
+  "multi-step-equations": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Multi-step equations", gen() {
+    const x = R(-10, 10), kind = pick(["distrib", "both", "both", "distboth"]);
+    if (kind === "distrib") {
+      const a = RNZ(-6, 6), b = RNZ(-8, 8), c = R(-9, 9), d = a * (x + b) + c;
+      return { prompt: `Solve \\(${a}(${poly([1, b])})${c ? " " + sgn(c) : ""} = ${d}\\).`, fields: [{ label: "x =", answer: x }],
+        explain: `Distribute: \\(${poly([a, a * b + c])} = ${d}\\)${c ? ` (after combining \\(${a * b} ${sgn(c)}\\))` : ""}. Then \\(${term(a, "x")} = ${d - a * b - c}\\), so \\(x = ${x}\\).` };
+    }
+    let a, c; do { a = RNZ(-9, 9); c = RNZ(-9, 9); } while (a === c);
+    if (kind === "both") {
+      const b = R(-12, 12), d = a * x + b - c * x;
+      return { prompt: `Solve \\(${poly([a, b])} = ${poly([c, d])}\\).`, fields: [{ label: "x =", answer: x }],
+        explain: `Get the \\(x\\)-terms on one side: ${c > 0 ? "subtract" : "add"} \\(${term(Math.abs(c), "x")}\\) on both sides: \\(${poly([a - c, b])} = ${d}\\). Then \\(${term(a - c, "x")} = ${d - b}\\), so \\(x = ${x}\\).` };
+    }
+    const b = RNZ(-6, 6), e = RNZ(-6, 6), lhs = a * (x + b), f = lhs - c * (x + e);
+    return { prompt: `Solve \\(${a}(${poly([1, b])}) = ${c}(${poly([1, e])})${f ? " " + sgn(f) : ""}\\).`, fields: [{ label: "x =", answer: x }],
+      explain: `Distribute both sides: \\(${poly([a, a * b])} = ${poly([c, c * e + f])}\\). Collect \\(x\\)-terms: \\(${term(a - c, "x")} = ${c * e + f - a * b}\\), so \\(x = ${x}\\).` };
+  }},
+
+  "equation-special-cases": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · One, none, or infinitely many solutions", gen() {
+    const OPT = ["One solution", "No solution", "Infinitely many solutions"], type = R(0, 2);
+    const a = RNZ(-6, 6), b = RNZ(-6, 6), lhs = `${a}(${poly([1, b])})`;
+    let rhs, why;
+    if (type === 0) { let c; do { c = RNZ(-6, 6); } while (c === a); const d = R(-9, 9); rhs = poly([c, d]); why = `\\(${poly([a, a * b])} = ${rhs}\\): the \\(x\\)-coefficients are different (${a} and ${c}), so there is exactly one solution.`; }
+    else if (type === 1) { let d; do { d = R(-12, 12); } while (d === a * b); rhs = poly([a, d]); why = `\\(${poly([a, a * b])} = ${rhs}\\). Subtracting \\(${term(a, "x")}\\) from both sides gives \\(${a * b} = ${d}\\), which is false, so there is <strong>no solution</strong>.`; }
+    else { rhs = poly([a, a * b]); why = `\\(${poly([a, a * b])} = ${rhs}\\). Both sides are identical, so every \\(x\\) works: <strong>infinitely many solutions</strong>.`; }
+    return { prompt: `How many solutions does \\(${lhs} = ${rhs}\\) have?`,
+      fields: [{ label: "The equation has", answer: OPT[type], type: "choice", options: OPT }],
+      explain: `Distribute: ${why}` };
+  }},
+
+  "inequalities-solve": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Solving linear inequalities", gen() {
+    const SIGNS = ["<", "\\le", ">", "\\ge"], TXT = { "<": "x <", "\\le": "x ≤", ">": "x >", "\\ge": "x ≥" }, flip = { "<": ">", ">": "<", "\\le": "\\ge", "\\ge": "\\le" };
+    const s = R(-9, 9), sign = pick(SIGNS);
+    let prompt, coef, steps;
+    if (Math.random() < 0.6) {
+      const a = RNZ(-6, 6), b = RNZ(-12, 12), c = a * s + b; coef = a;
+      prompt = `${term(a, "x")} ${sgn(b)} ${sign} ${c}`;
+      steps = `${b > 0 ? `Subtract ${b}` : `Add ${-b}`} on both sides: \\(${term(a, "x")} ${sign} ${c - b}\\).`;
+    } else {
+      let a, c; do { a = RNZ(-6, 6); c = RNZ(-6, 6); } while (a === c);
+      const b = R(-12, 12), d = (a - c) * s + b; coef = a - c;
+      prompt = `${poly([a, b])} ${sign} ${poly([c, d])}`;
+      steps = `Collect the \\(x\\)-terms on the left and the numbers on the right: \\(${term(a - c, "x")} ${sign} ${d - b}\\).`;
+    }
+    const fs = coef < 0 ? flip[sign] : sign;
+    return { prompt: `Solve \\(${prompt}\\).`,
+      fields: [{ label: "Inequality sign", answer: TXT[fs], type: "choice", options: Object.values(TXT) }, { label: "Number", answer: s }],
+      explain: `${steps} Divide by ${coef}${coef < 0 ? ". Dividing by a <strong>negative</strong> number flips the inequality sign" : ""}: \\(x ${fs} ${s}\\).` };
+  }},
+
+  "inequality-number-line": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Inequalities on a number line", gen() {
+    const k = R(-8, 8), sign = pick(["<", "\\le", ">", "\\ge"]), closed = sign === "\\le" || sign === "\\ge", right = sign === ">" || sign === "\\ge";
+    const TXT = { "<": "x <", "\\le": "x ≤", ">": "x >", "\\ge": "x ≥" };
+    if (Math.random() < 0.5) {
+      const OPTS = [`x < ${k}`, `x ≤ ${k}`, `x > ${k}`, `x ≥ ${k}`];
+      return { prompt: `Which inequality is graphed on this number line?${numberLineSVG(k, closed, right)}`,
+        fields: [{ label: "Inequality", answer: `${TXT[sign]} ${k}`, type: "choice", options: OPTS }],
+        explain: `The circle at ${k} is ${closed ? "<strong>closed</strong> (filled in), so " + k + " is included: ≤ or ≥" : "<strong>open</strong>, so " + k + " is not included: < or >"}. The arrow points ${right ? "right (greater than)" : "left (less than)"}. Answer: \\(x ${sign} ${k}\\).` };
+    }
+    return { prompt: `How do you graph \\(x ${sign} ${k}\\) on a number line?`,
+      fields: [{ label: "Circle at " + k, answer: closed ? "Closed (filled in)" : "Open", type: "choice", options: ["Open", "Closed (filled in)"] },
+               { label: "Shade", answer: right ? "To the right" : "To the left", type: "choice", options: ["To the left", "To the right"] }],
+      explain: `${closed ? "≤ and ≥ include the endpoint, so use a closed circle." : "< and > don't include the endpoint, so use an open circle."} ${right ? "Greater than: shade to the right." : "Less than: shade to the left."}${numberLineSVG(k, closed, right)}` };
+  }},
+
+  /* ---------- Unit 4: Graphing ---------- */
+
+  "slope-two-points": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Slope from two points", gen() {
+    return TOPICS.slope.gen();
+  }},
+
+  "slope-intercept": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Slope and y-intercept", gen() {
+    const kind = pick(["form", "standard", "graph", "graph", "points"]);
+    if (kind === "form") {
+      const m = pick([RNZ(-6, 6), RNZ(-6, 6), pick([1, -1, 2, -2, 3]) / pick([2, 3, 4])]), b = R(-9, 9);
+      return { prompt: `Find the slope and the y-intercept of \\(y = ${cf(m)}x${b ? " " + sgn(b) : ""}\\).`,
+        fields: [{ label: "Slope m =", answer: m }, { label: "y-intercept b =", answer: b }],
+        explain: `In \\(y = mx + b\\), \\(m\\) is the coefficient of \\(x\\) and \\(b\\) is the constant: \\(m = ${tnum(m)}\\), \\(b = ${b}\\).` };
+    }
+    if (kind === "standard") {
+      const B = pick([1, 2, 3, -1, -2, -3]), A = RNZ(-6, 6), bb = R(-6, 6), C = B * bb;
+      return { prompt: `Find the slope and the y-intercept of \\(${term(A, "x")} ${B < 0 ? "-" : "+"} ${term(Math.abs(B), "y")} = ${C}\\).`,
+        fields: [{ label: "Slope m =", answer: -A / B }, { label: "y-intercept b =", answer: bb }],
+        explain: `Solve for \\(y\\). ${A > 0 ? "Subtract" : "Add"} \\(${term(Math.abs(A), "x")}\\): \\(${term(B, "y")} = ${poly([-A, C])}\\). ${B !== 1 ? `Divide by ${B}: ` : ""}\\(y = ${cf(-A / B)}x${pm(bb)}\\). So \\(m = ${tnum(-A / B)}\\) and \\(b = ${bb}\\).` };
+    }
+    const { m, b, x1, y1, x2, y2, rise, run } = niceLine();
+    if (kind === "points") return { prompt: `Write the equation \\(y = mx + b\\) of the line through \\((${x1},\\ ${y1})\\) and \\((${x2},\\ ${y2})\\).`,
+      fields: [{ label: "m =", answer: m }, { label: "b =", answer: b }],
+      explain: `Slope: \\(m = \\dfrac{${y2} - ${par(y1)}}{${x2} - ${par(x1)}} = \\dfrac{${y2 - y1}}{${x2 - x1}} = ${tnum(m)}\\). Then \\(b = y_1 - m x_1 = ${y1} - (${tnum(m)})(${x1}) = ${b}\\).` };
+    return { prompt: `Write the equation of the graphed line in the form \\(y = mx + b\\).${gridSVG([{ m, b }], [[0, b], [x2, y2]])}`,
+      fields: [{ label: "m =", answer: m }, { label: "b =", answer: b }],
+      explain: `The line crosses the y-axis at \\((0,\\ ${b})\\), so \\(b = ${b}\\). From there, rise ${rise} and run ${run} to reach another point on the grid: \\(m = \\dfrac{${rise}}{${run}} = ${tnum(m)}\\). Equation: \\(y = ${cf(m)}x${b ? " " + sgn(b) : ""}\\).` };
+  }},
+
+  intercepts: { course: AA, exam: "applied", ch: 4, name: "Unit 4 · x- and y-intercepts", gen() {
+    let A, B, xi, yi; do { xi = RNZ(-8, 8); yi = RNZ(-8, 8); A = RNZ(-6, 6); } while ((A * xi) % yi !== 0);
+    const C = A * xi; B = C / yi;
+    return { prompt: `Find the x-intercept and the y-intercept of \\(${term(A, "x")} ${B < 0 ? "-" : "+"} ${term(Math.abs(B), "y")} = ${C}\\).`,
+      fields: [{ label: "x-intercept (x-value) =", answer: xi }, { label: "y-intercept (y-value) =", answer: yi }],
+      explain: `x-intercept: set \\(y = 0\\): \\(${term(A, "x")} = ${C}\\), so \\(x = ${xi}\\). y-intercept: set \\(x = 0\\): \\(${term(B, "y")} = ${C}\\), so \\(y = ${yi}\\). Plot \\((${xi}, 0)\\) and \\((0, ${yi})\\) and connect them to graph the line.` };
+  }},
+
+  "graph-inequality": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Graphing linear inequalities", gen() {
+    const { m, b } = niceLine(), sign = pick(["<", "\\le", ">", "\\ge"]), solid = sign === "\\le" || sign === "\\ge", above = sign === ">" || sign === "\\ge";
+    const eq = `y ${sign} ${cf(m)}x${b ? " " + sgn(b) : ""}`;
+    if (Math.random() < 0.5) {
+      const OPTS = ["<", "\\le", ">", "\\ge"].map((s) => `y ${({ "<": "<", "\\le": "≤", ">": ">", "\\ge": "≥" })[s]} ${num(m)}x${b ? (b < 0 ? " − " : " + ") + Math.abs(b) : ""}`);
+      const ans = OPTS[["<", "\\le", ">", "\\ge"].indexOf(sign)];
+      return { prompt: `Which inequality is graphed?${gridSVG([{ m, b, dashed: !solid, shade: above ? "above" : "below" }])}`,
+        fields: [{ label: "Inequality", answer: ans, type: "choice", options: OPTS }],
+        explain: `The boundary line is \\(y = ${cf(m)}x${b ? " " + sgn(b) : ""}\\). It is ${solid ? "<strong>solid</strong>, so the line is included (≤ or ≥)" : "<strong>dashed</strong>, so the line is not included (< or >)"}. The shading is ${above ? "<strong>above</strong> the line (y is greater)" : "<strong>below</strong> the line (y is less)"}. Answer: \\(${eq}\\).` };
+    }
+    let tx, ty; do { tx = R(-5, 5); ty = R(-6, 6); } while (ty === m * tx + b);
+    const val = m * tx + b, ok = { "<": ty < val, "\\le": ty <= val, ">": ty > val, "\\ge": ty >= val }[sign];
+    return { prompt: `To graph \\(${eq}\\): is the boundary line solid or dashed, which side is shaded, and is \\((${tx},\\ ${ty})\\) a solution?`,
+      fields: [{ label: "Boundary line", answer: solid ? "Solid" : "Dashed", type: "choice", options: ["Solid", "Dashed"] },
+               { label: "Shade", answer: above ? "Above the line" : "Below the line", type: "choice", options: ["Above the line", "Below the line"] },
+               { label: `Is (${tx}, ${ty}) a solution?`, answer: ok ? "Yes" : "No", type: "choice", options: ["Yes", "No"] }],
+      explain: `${solid ? "≤ or ≥ → solid line." : "< or > → dashed line."} ${above ? "y > or y ≥ → shade above." : "y < or y ≤ → shade below."} Test the point: \\(${ty} \\overset{?}{${sign}} ${tnum(m)}(${tx})${pm(b)} = ${tnum(val)}\\), which is ${ok ? "<strong>true</strong>, so it is a solution" : "<strong>false</strong>, so it is not a solution"}.${gridSVG([{ m, b, dashed: !solid, shade: above ? "above" : "below" }], [[tx, ty]])}` };
+  }},
+
+  /* ---------- Unit 5: Systems of equations ---------- */
+
+  "systems-graphing": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by graphing", gen() {
+    let L1, L2, x, y; do { x = R(-5, 5); y = R(-5, 5); L1 = lineThrough(x, y); L2 = lineThrough(x, y); } while (Math.abs(L1.m - L2.m) < 1.5); // clearly different slopes, easy to read
+    const e = (L) => `y = ${cf(L.m)}x${L.b ? " " + sgn(L.b) : ""}`;
+    return { prompt: `Use the graph to solve the system \\(\\begin{cases} ${e(L1)} \\\\ ${e(L2)} \\end{cases}\\)${gridSVG([L1, { ...L2, color: "#2b6cb0" }])}`,
+      fields: [{ label: "x =", answer: x }, { label: "y =", answer: y }],
+      explain: `The solution is where the lines cross: \\((${x},\\ ${y})\\). Check in both equations: \\(${tnum(L1.m)}(${x})${pm(L1.b)} = ${y}\\) ✓ and \\(${tnum(L2.m)}(${x})${pm(L2.b)} = ${y}\\) ✓.` };
+  }},
+
+  "systems-substitution": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by substitution", gen() {
+    const x = R(-6, 6), y = R(-8, 8), m = RNZ(-4, 4), b = y - m * x;
+    let a, c; do { a = RNZ(-5, 5); c = RNZ(-5, 5); } while (a + c * m === 0);
+    const d = a * x + c * y;
+    const eq2 = `${term(a, "x")} ${c < 0 ? "-" : "+"} ${term(Math.abs(c), "y")} = ${d}`;
+    return { prompt: `Solve by substitution: \\(\\begin{cases} y = ${poly([m, b])} \\\\ ${eq2} \\end{cases}\\)`,
+      fields: [{ label: "x =", answer: x }, { label: "y =", answer: y }],
+      explain: `Substitute \\(${poly([m, b])}\\) for \\(y\\) in the second equation: \\(${term(a, "x")} + ${par(c)}(${poly([m, b])}) = ${d}\\). Distribute and combine: \\(${poly([a + c * m, c * b])} = ${d}\\), so \\(${term(a + c * m, "x")} = ${d - c * b}\\) and \\(x = ${x}\\). Then \\(y = ${m}(${x})${pm(b)} = ${y}\\). Solution: \\((${x},\\ ${y})\\).` };
+  }},
+
+  "systems-elimination": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by elimination", gen() {
+    const x = R(-6, 6), y = R(-6, 6), easy = Math.random() < 0.5;
+    let a, b, c, d, k;
+    if (easy) { do { a = RNZ(-5, 5); b = RNZ(-5, 5); c = RNZ(-5, 5); } while (a + c === 0); d = -b; k = 1; }
+    else { do { a = RNZ(-4, 4); b = RNZ(-3, 3); c = RNZ(-4, 4); k = pick([2, 3, -2, -3]); d = -k * b; } while (a * k + c === 0 || Math.abs(d) > 9); }
+    const e1 = a * x + b * y, e2 = c * x + d * y;
+    const eq = (p, q, r) => `${term(p, "x")} ${q < 0 ? "-" : "+"} ${term(Math.abs(q), "y")} = ${r}`;
+    const sumX = k * a + c, sumR = k * e1 + e2;
+    return { prompt: `Solve by elimination: \\(\\begin{cases} ${eq(a, b, e1)} \\\\ ${eq(c, d, e2)} \\end{cases}\\)`,
+      fields: [{ label: "x =", answer: x }, { label: "y =", answer: y }],
+      explain: `${k === 1 ? `The \\(y\\)-terms are opposites (${b}y and ${d}y), so add the equations` : `Multiply the first equation by ${k} so the \\(y\\)-terms are opposites (${k * b}y and ${d}y): \\(${eq(k * a, k * b, k * e1)}\\). Add the equations`}: \\(${term(sumX, "x")} = ${sumR}\\), so \\(x = ${x}\\). Substitute into the first equation: \\(${a}(${x}) + ${par(b)}y = ${e1}\\), so \\(${term(b, "y")} = ${e1 - a * x}\\) and \\(y = ${y}\\). Solution: \\((${x},\\ ${y})\\).` };
+  }},
+
+  "systems-special": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · One, none, or infinitely many solutions", gen() {
+    const OPT = ["One solution", "No solution", "Infinitely many solutions"], type = R(0, 2);
+    const m = RNZ(-4, 4), b = R(-6, 6), e1 = `y = ${poly([m, b])}`;
+    let e2, why;
+    if (type === 0) { let m2; do { m2 = RNZ(-4, 4); } while (m2 === m); const b2 = R(-6, 6); e2 = `y = ${poly([m2, b2])}`; why = `The slopes are different (${m} and ${m2}), so the lines cross once: <strong>one solution</strong>.`; }
+    else if (type === 1) { let b2; do { b2 = R(-6, 6); } while (b2 === b); const k = pick([2, 3, -2]); e2 = `${term(-k * m, "x")} ${k < 0 ? "-" : "+"} ${term(Math.abs(k), "y")} = ${k * b2}`; why = `Solve the second equation for \\(y\\): \\(y = ${poly([m, b2])}\\). Same slope (${m}) but a different y-intercept (${b} vs. ${b2}): the lines are parallel, so there is <strong>no solution</strong>.`; }
+    else { const k = pick([2, 3, -2]); e2 = `${term(-k * m, "x")} ${k < 0 ? "-" : "+"} ${term(Math.abs(k), "y")} = ${k * b}`; why = `Solve the second equation for \\(y\\): \\(y = ${poly([m, b])}\\). It's the same line as the first, so there are <strong>infinitely many solutions</strong>.`; }
+    return { prompt: `How many solutions does this system have? \\(\\begin{cases} ${e1} \\\\ ${e2} \\end{cases}\\)`,
+      fields: [{ label: "The system has", answer: OPT[type], type: "choice", options: OPT }], explain: why };
+  }},
+
+  "systems-word": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Systems word problems", gen() {
+    if (Math.random() < 0.5) {
+      const p = R(6, 15), q = R(2, p - 2), A = R(10, 60), S = R(10, 80), T = A + S, M = p * A + q * S;
+      return { prompt: `A school play sold ${T} tickets. Adult tickets cost $${p} and student tickets cost $${q}. Ticket sales totaled $${M}. How many of each kind were sold?`,
+        fields: [{ label: "Adult tickets =", answer: A }, { label: "Student tickets =", answer: S }],
+        explain: `Let \\(a\\) = adult and \\(s\\) = student tickets. \\(a + s = ${T}\\) and \\(${p}a + ${q}s = ${M}\\). Substitute \\(s = ${T} - a\\): \\(${p}a + ${q}(${T} - a) = ${M}\\), so \\(${p - q}a = ${M - q * T}\\) and \\(a = ${A}\\). Then \\(s = ${T} - ${A} = ${S}\\).` };
+    }
+    const big = R(5, 40), small = R(-10, big - 1), S = big + small, D = big - small;
+    return { prompt: `The sum of two numbers is ${S} and their difference is ${D}. Find the two numbers.`,
+      fields: [{ label: "Larger number =", answer: big }, { label: "Smaller number =", answer: small }],
+      explain: `\\(x + y = ${S}\\) and \\(x - y = ${D}\\). Add the equations (elimination): \\(2x = ${S + D}\\), so \\(x = ${big}\\). Then \\(y = ${S} - ${big} = ${small}\\).` };
   }},
 
   /* =======================================================

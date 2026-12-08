@@ -13,6 +13,7 @@ classes/
   calculus.html            Calculus
   calculus-final.html      Calculus final study guide (section by section)
   applied-algebra.html     Applied Algebra
+  applied-algebra-final.html  Applied Algebra final study guide
   cs-principles.html       PLTW Computer Science Principles (not in the menu; kept for reference)
 tools/
   index.html               Study tools landing page
@@ -21,6 +22,7 @@ tools/
   practice.html            Practice problem generator: Practice, Review Mix and Mock Test modes
   practice-topics.js       ← all practice problem types live here
   transformations.html     Function transformation explorer + challenge mode
+  graphing-practice.html   Graph lines, inequalities and systems on a grid (auto-checked)
   derivative-explorer.html Graphs f, f′, f″ with tangent/secant lines, extrema and inflection points
 404.html                   "Page not found" page (also catches old 2016 links)
 assets/

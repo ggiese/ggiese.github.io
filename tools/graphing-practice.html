@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphing Practice · Mr. Giese's Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .gp { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+    .gp-graph { padding: 18px; border-right: 1px solid var(--line); }
+    .gp-graph canvas { width: 100%; max-width: 620px; aspect-ratio: 1 / 1; display: block; margin: 0 auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: crosshair; touch-action: none; }
+    .gp-side { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .task { font-size: 1.3rem; background: var(--green-100); border-radius: 8px; padding: 14px 16px; text-align: center; line-height: 1.8; }
+    .steps { list-style: none; padding: 0; margin: 0; }
+    .steps li { padding: 7px 10px 7px 34px; border-radius: 6px; position: relative; color: var(--muted); }
+    .steps li::before { content: attr(data-n); position: absolute; left: 8px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .steps li.now { background: var(--gold-100); color: var(--ink); font-weight: 600; }
+    .steps li.now::before { background: var(--gold-500); }
+    .steps li.done { color: var(--green-800); }
+    .steps li.done::before { content: "✓"; background: var(--green-600); color: #fff; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .stats { display: flex; gap: 10px; }
+    .stat { flex: 1; background: var(--green-100); border-radius: 8px; padding: 8px; text-align: center; }
+    .stat b { display: block; font-family: var(--font-head); font-size: 1.4rem; color: var(--green-800); }
+    .stat span { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+    .ixy input { width: 80px; font-size: 1.05rem; }
+    .explain { background: #fafcfb; border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; font-size: .97rem; }
+    @media (max-width: 900px) { .gp { grid-template-columns: 1fr; } .gp-graph { border-right: 0; border-bottom: 1px solid var(--line); } }
+  </style>
+</head>
+<body data-root="../" data-page="tools">
+<div id="site-header"></div>
+
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Study Tools</a> › Graphing Practice</div>
+    <h1>Graphing Practice</h1>
+    <p>Graph lines, linear inequalities and systems by clicking points on the grid. Your graph is checked right away, and you can always ask to see the answer.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="container">
+    <div class="tool-shell">
+      <div class="tool-toolbar">
+        <div class="seg" role="group" aria-label="What to graph">
+          <button id="mLine" aria-pressed="true">Graph a line</button>
+          <button id="mIneq" aria-pressed="false">Graph an inequality</button>
+          <button id="mSys" aria-pressed="false">Solve a system</button>
+        </div>
+        <label for="form" style="margin-left:6px">Equations in</label>
+        <select id="form">
+          <option value="mixed">Mixed forms</option>
+          <option value="si">Slope-intercept form</option>
+          <option value="std">Standard form</option>
+        </select>
+      </div>
+      <div class="gp">
+        <div class="gp-graph"><canvas id="cv" aria-label="Coordinate grid. Click to plot points."></canvas></div>
+        <div class="gp-side">
+          <div class="task" id="task"></div>
+          <ol class="steps" id="steps"></ol>
+          <div class="row" id="styleRow" hidden>
+            <span style="font-weight:700;color:var(--muted)">Line:</span>
+            <div class="seg"><button id="bSolid" aria-pressed="true">Solid</button><button id="bDashed" aria-pressed="false">Dashed</button></div>
+          </div>
+          <div class="row ixy" id="xyRow" hidden>
+            <span style="font-weight:700;color:var(--muted)">Solution:</span>
+            ( <input id="ix" type="text" inputmode="numeric" aria-label="x"> , <input id="iy" type="text" inputmode="numeric" aria-label="y"> )
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="check">Check my graph</button>
+            <button class="btn btn-outline" id="clear">Clear</button>
+            <button class="btn btn-outline" id="show">Show answer</button>
+            <button class="btn btn-gold" id="next">New problem ›</button>
+          </div>
+          <div id="fb"></div>
+          <div class="explain" id="explain" hidden></div>
+          <div class="stats">
+            <div class="stat"><b id="sC">0</b><span>Correct</span></div>
+            <div class="stat"><b id="sS">0</b><span>Streak</span></div>
+            <div class="stat"><b id="sB">0</b><span>Best</span></div>
+          </div>
+          <p style="font-size:.88rem;color:var(--muted);margin:0">Click a grid point to plot it. Click it again to remove it, or use Clear to start over.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const math = (el) => { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false }); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const RNZ = (a, b) => { let x; do { x = R(a, b); } while (x === 0); return x; };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const N = 10;
+
+/* ---------- lines ----------
+   A line is { v: k } for x = k, or { p, q, b } for y = (p/q)x + b, with q > 0. */
+function mkLine(p, q, b) { const g = gcd(p, q) || 1; p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return { p, q, b }; }
+const onLine = (L, x, y) => (L.v !== undefined ? x === L.v : y * L.q === L.p * x + L.b * L.q);
+const yAt = (L, x) => (L.p / L.q) * x + L.b;
+function slopeTex(L) { if (L.p === 0) return ""; const s = L.p < 0 ? "-" : ""; const a = Math.abs(L.p); return L.q === 1 ? (a === 1 ? s : s + a) : `${s}\\tfrac{${a}}{${L.q}}`; }
+function siTex(L, rel = "=") {
+  if (L.v !== undefined) return `x ${rel} ${L.v}`;
+  if (L.p === 0) return `y ${rel} ${L.b}`;
+  return `y ${rel} ${slopeTex(L)}x${L.b ? (L.b < 0 ? " - " : " + ") + Math.abs(L.b) : ""}`;
+}
+// Standard form Ax + By = C with A ≥ 0 and whole numbers:  -p x + q y = q b
+function stdTex(L, rel = "=") {
+  if (L.v !== undefined || L.p === 0) return siTex(L, rel);
+  let A = -L.p, B = L.q, C = L.q * L.b, flip = false;
+  if (A < 0) { A = -A; B = -B; C = -C; flip = true; }
+  const r = flip ? ({ "<": ">", ">": "<", "\\le": "\\ge", "\\ge": "\\le", "=": "=" })[rel] : rel;
+  const t = (c, v) => (c === 1 ? v : c === -1 ? "-" + v : c + v);
+  return `${t(A, "x")} ${B < 0 ? "-" : "+"} ${t(Math.abs(B), "y")} ${r} ${C}`;
+}
+function randLine(allowSpecial = true) {
+  if (allowSpecial && Math.random() < 0.12) return Math.random() < 0.5 ? { v: RNZ(-7, 7) } : mkLine(0, 1, RNZ(-7, 7));
+  let L; do { L = mkLine(RNZ(-5, 5), pick([1, 1, 1, 2, 3, 4]), R(-6, 6)); } while (Math.abs(L.b + L.p) > 9 || Math.abs(L.b - L.p) > 9);
+  return L;
+}
+function useStd() { const f = $("form").value; return f === "std" || (f === "mixed" && Math.random() < 0.4); }
+
+/* ---------- state ---------- */
+let mode = "line", prob, pts = [[], []], cur = 0, dashed = false, shadeAt = null, shown = false, solved = false;
+let st = { c: 0, s: 0, b: 0 };
+
+function newProblem() {
+  pts = [[], []]; cur = 0; dashed = false; shadeAt = null; shown = false; solved = false;
+  $("fb").innerHTML = ""; $("explain").hidden = true; $("ix").value = ""; $("iy").value = "";
+  setDash(false);
+  if (mode === "line") {
+    const L = randLine(), std = useStd() && L.v === undefined && L.p !== 0;
+    prob = { lines: [L], tex: [std ? stdTex(L) : siTex(L)] };
+    $("task").innerHTML = `Graph \\(${prob.tex[0]}\\)`;
+  } else if (mode === "ineq") {
+    const L = randLine(), rel = pick(["<", "\\le", ">", "\\ge"]), std = useStd() && L.v === undefined && L.p !== 0;
+    prob = { lines: [L], rel, tex: [std ? stdTex(L, rel) : siTex(L, rel)] };
+    $("task").innerHTML = `Graph \\(${prob.tex[0]}\\)`;
+  } else {
+    let A, B, x, y;
+    do {
+      x = R(-6, 6); y = R(-6, 6);
+      const mk = () => { let L; do { const q = pick([1, 1, 2, 3]), p = RNZ(-4, 4); L = mkLine(p, q, 0); L.b = y - (L.p * x) / L.q; } while (!Number.isInteger(L.b) || Math.abs(L.b) > 8); return L; };
+      A = mk(); B = mk();
+    } while (A.p * B.q === B.p * A.q);
+    prob = { lines: [A, B], x, y, tex: [useStd() ? stdTex(A) : siTex(A), useStd() ? stdTex(B) : siTex(B)] };
+    $("task").innerHTML = `\\(\\begin{cases} ${prob.tex[0]} \\\\ ${prob.tex[1]} \\end{cases}\\)`;
+  }
+  math($("task")); refresh();
+}
+
+/* ---------- steps ---------- */
+function stepList() {
+  if (mode === "line") return [["Plot two points on the line", pts[0].length === 2]];
+  if (mode === "ineq") return [["Plot two points on the boundary line", pts[0].length === 2], ["Choose a solid or dashed line", pts[0].length === 2 && styleTouched], ["Click the side to shade", !!shadeAt]];
+  return [["Graph the first line (two points)", pts[0].length === 2], ["Graph the second line (two points)", pts[1].length === 2], ["Type the point where they cross", $("ix").value !== "" && $("iy").value !== ""]];
+}
+let styleTouched = false;
+function refresh() {
+  const list = stepList(); let nowSet = false;
+  $("steps").innerHTML = list.map(([t, done], i) => { let c = done ? "done" : ""; if (!done && !nowSet) { c = "now"; nowSet = true; } return `<li data-n="${i + 1}" class="${c}">${t}</li>`; }).join("");
+  $("styleRow").hidden = mode !== "ineq"; $("xyRow").hidden = mode !== "sys";
+  draw();
+}
+
+/* ---------- drawing ---------- */
+const cv = $("cv"), ctx = cv.getContext("2d");
+function resize() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d); draw(); }
+function draw() {
+  const W = cv.width, s = W / 600, u = W / (2 * N), X = (x) => (x + N) * u, Y = (y) => (N - y) * u;
+  ctx.clearRect(0, 0, W, W);
+  // shading (inequality)
+  const L0 = mode === "ineq" && pts[0].length === 2 ? lineFrom(pts[0]) : null;
+  if (L0 && shadeAt) shadeSide(L0, shadeAt, "rgba(23,112,68,.18)", X, Y);
+  if (shown && mode === "ineq") shadeSide(prob.lines[0], correctShadePoint(), "rgba(240,179,35,.20)", X, Y);
+  // grid
+  for (let i = -N; i <= N; i++) {
+    ctx.strokeStyle = i === 0 ? "#1c2420" : "#e3e9e5"; ctx.lineWidth = i === 0 ? 2 * s : 1;
+    ctx.beginPath(); ctx.moveTo(X(i), 0); ctx.lineTo(X(i), W); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(i)); ctx.lineTo(W, Y(i)); ctx.stroke();
+  }
+  ctx.fillStyle = "#59655e"; ctx.font = `${12 * s}px "Source Sans 3", sans-serif`;
+  for (let i = -N + 2; i < N; i += 2) if (i) { ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(i, X(i), Y(0) + 4 * s); ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(i, X(0) - 4 * s, Y(i)); }
+  // correct answer overlay
+  if (shown) prob.lines.forEach((L) => drawLine(L, "#f0b323", 6, mode === "ineq" && !solidNeeded() ? [12, 8] : [], X, Y, s));
+  // student lines
+  const colors = ["#0f5a34", "#2b6cb0"];
+  [0, 1].forEach((k) => { if (pts[k].length === 2) drawLine(lineFrom(pts[k]), colors[k], 3, mode === "ineq" && dashed ? [10, 7] : [], X, Y, s); });
+  // student points
+  [0, 1].forEach((k) => pts[k].forEach(([x, y]) => { ctx.fillStyle = colors[k]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.arc(X(x), Y(y), 7 * s, 0, 7); ctx.fill(); ctx.stroke(); }));
+  if (shown && mode === "sys") { ctx.fillStyle = "#f0b323"; ctx.strokeStyle = "#0a4528"; ctx.lineWidth = 2.5 * s; ctx.beginPath(); ctx.arc(X(prob.x), Y(prob.y), 9 * s, 0, 7); ctx.fill(); ctx.stroke(); }
+}
+function drawLine(L, color, w, dash, X, Y, s) {
+  ctx.strokeStyle = color; ctx.lineWidth = w * s; ctx.setLineDash(dash.map((d) => d * s)); ctx.lineCap = "round";
+  ctx.beginPath();
+  if (L.v !== undefined) { ctx.moveTo(X(L.v), Y(N + 1)); ctx.lineTo(X(L.v), Y(-N - 1)); }
+  else { ctx.moveTo(X(-N - 1), Y(yAt(L, -N - 1))); ctx.lineTo(X(N + 1), Y(yAt(L, N + 1))); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function shadeSide(L, at, fill, X, Y) {
+  ctx.fillStyle = fill; ctx.beginPath();
+  if (L.v !== undefined) { const right = at[0] > L.v; ctx.rect(X(L.v), 0, right ? cv.width - X(L.v) : -X(L.v), cv.width); }
+  else { const up = at[1] > yAt(L, at[0]), e = up ? N + 60 : -N - 60; ctx.moveTo(X(-N - 1), Y(yAt(L, -N - 1))); ctx.lineTo(X(N + 1), Y(yAt(L, N + 1))); ctx.lineTo(X(N + 1), Y(e)); ctx.lineTo(X(-N - 1), Y(e)); }
+  ctx.fill();
+}
+function lineFrom([[x1, y1], [x2, y2]]) {
+  if (x1 === x2) return { v: x1 };
+  const L = mkLine(y2 - y1, x2 - x1, 0); L.b = y1 - (L.p * x1) / L.q; return L;
+}
+const solidNeeded = () => prob.rel === "\\le" || prob.rel === "\\ge";
+function correctShadePoint() {
+  const L = prob.lines[0], big = prob.rel === ">" || prob.rel === "\\ge";
+  if (L.v !== undefined) return [L.v + (big ? 1 : -1), 0];
+  return [0, L.b + (big ? 1 : -1)];
+}
+
+/* ---------- clicking ---------- */
+function gridPoint(ev) {
+  const r = cv.getBoundingClientRect(), fx = ((ev.clientX - r.left) / r.width) * 2 * N - N, fy = N - ((ev.clientY - r.top) / r.height) * 2 * N;
+  return { x: Math.round(fx), y: Math.round(fy), fx, fy, near: Math.hypot(fx - Math.round(fx), fy - Math.round(fy)) < 0.35 };
+}
+cv.addEventListener("pointerdown", (ev) => {
+  if (shown || solved) return;
+  const g = gridPoint(ev);
+  // the line being drawn now (in a system, line 2 once line 1 has two points)
+  const k = mode === "sys" && pts[0].length === 2 ? 1 : 0;
+  // clicking a point of the current line again removes it (a point shared with line 1 is fine to reuse)
+  const i = pts[k].findIndex(([x, y]) => x === g.x && y === g.y);
+  if (i >= 0 && g.near) { pts[k].splice(i, 1); if (k === 0) shadeAt = null; refresh(); return; }
+  if (mode === "ineq" && pts[0].length === 2) { shadeAt = [g.fx, g.fy]; refresh(); return; }
+  if (!g.near) { $("fb").innerHTML = `<div class="feedback bad">Click closer to a grid point (where two grid lines cross).</div>`; return; }
+  if (pts[k].length < 2) pts[k].push([g.x, g.y]);
+  $("fb").innerHTML = ""; refresh();
+});
+
+/* ---------- checking ---------- */
+function lineMsg(L, P) {
+  if (P.length < 2) return "Plot two points first.";
+  if (P[0][0] === P[1][0] && P[0][1] === P[1][1]) return "Your two points are the same point.";
+  const on = P.filter(([x, y]) => onLine(L, x, y)).length;
+  if (on === 2) return null;
+  const S = lineFrom(P);
+  if (L.v === undefined && S.v === undefined) {
+    const slopeOK = S.p === L.p && S.q === L.q, intOK = S.b === L.b;
+    if (slopeOK) return "Your slope is right, but the line is in the wrong place. Check the y-intercept.";
+    if (intOK) return "Your y-intercept is right, but the slope is off. Count rise over run again.";
+  }
+  return on === 1 ? "One of your points is on the line, but the other isn't." : "Neither point is on the line. Try finding the y-intercept first.";
+}
+$("check").onclick = () => {
+  if (shown || solved) return;
+  let msg = null;
+  if (mode === "line") msg = lineMsg(prob.lines[0], pts[0]);
+  else if (mode === "ineq") {
+    msg = lineMsg(prob.lines[0], pts[0]);
+    if (!msg && !styleTouched) msg = "Choose a solid or dashed line.";
+    if (!msg && dashed === solidNeeded()) msg = solidNeeded() ? "The line should be <strong>solid</strong>: ≤ and ≥ include the boundary." : "The line should be <strong>dashed</strong>: < and > don't include the boundary.";
+    if (!msg && !shadeAt) msg = "Click on the side of the line to shade.";
+    if (!msg) {
+      const L = prob.lines[0], big = prob.rel === ">" || prob.rel === "\\ge";
+      const side = L.v !== undefined ? shadeAt[0] > L.v : shadeAt[1] > yAt(L, shadeAt[0]);
+      if (side !== big) msg = `You shaded the wrong side. Test a point: is it true that ${L.v !== undefined ? "x" : "y"} ${({ "<": "<", "\\le": "≤", ">": ">", "\\ge": "≥" })[prob.rel]} …?`;
+    }
+  } else {
+    msg = lineMsg(prob.lines[0], pts[0]); if (msg) msg = "First line: " + msg;
+    if (!msg) { const m2 = lineMsg(prob.lines[1], pts[1]); if (m2) msg = "Second line: " + m2; }
+    if (!msg) { const x = +$("ix").value, y = +$("iy").value; if ($("ix").value === "" || $("iy").value === "") msg = "Type the point where the lines cross."; else if (x !== prob.x || y !== prob.y) msg = "Your lines are right! Look again at exactly where they cross."; }
+  }
+  if (msg) { st.s = 0; $("fb").innerHTML = `<div class="feedback bad">${msg}</div>`; }
+  else { solved = true; st.c++; st.s++; st.b = Math.max(st.b, st.s); $("fb").innerHTML = `<div class="feedback good">Correct! ${st.s >= 3 ? `🔥 ${st.s} in a row.` : ""} Press “New problem” for another.</div>`; showExplain(); }
+  $("sC").textContent = st.c; $("sS").textContent = st.s; $("sB").textContent = st.b;
+};
+function howTo(L, tex) {
+  if (L.v !== undefined) return `\\(${tex.replace(/[<>]|\\le|\\ge/, "=")}\\) is a <strong>vertical</strong> line through \\((${L.v}, 0)\\).`;
+  if (L.p === 0) return `\\(y = ${L.b}\\) is a <strong>horizontal</strong> line through \\((0, ${L.b})\\).`;
+  const conv = tex.trim().startsWith("y") ? "" : `Solve for \\(y\\): \\(${siTex(L)}\\). `;
+  const fwd = Math.abs(L.b + L.p) <= N - 1;   // count the other way if the next point would be off the grid
+  const nx = fwd ? L.q : -L.q, ny = fwd ? L.b + L.p : L.b - L.p, up = fwd ? L.p > 0 : L.p < 0;
+  return `${conv}Start at the y-intercept \\((0,\\ ${L.b})\\). The slope is \\(${L.q === 1 ? L.p : `\\tfrac{${L.p}}{${L.q}}`}\\): from there go ${up ? "up" : "down"} ${Math.abs(L.p)} and ${fwd ? "right" : "left"} ${L.q} to reach \\((${nx},\\ ${ny})\\).`;
+}
+function showExplain() {
+  let h;
+  if (mode === "line") h = howTo(prob.lines[0], prob.tex[0]);
+  else if (mode === "ineq") h = `Boundary: ${howTo(prob.lines[0], prob.tex[0])} The line is ${solidNeeded() ? "<strong>solid</strong> (≤ or ≥)" : "<strong>dashed</strong> (< or >)"}. Shade ${prob.lines[0].v !== undefined ? (prob.rel === ">" || prob.rel === "\\ge" ? "to the right" : "to the left") : (prob.rel === ">" || prob.rel === "\\ge" ? "above the line" : "below the line")}. Check with a test point, such as \\((0, 0)\\) if it isn't on the line.`;
+  else h = `Line 1: ${howTo(prob.lines[0], prob.tex[0])}<br>Line 2: ${howTo(prob.lines[1], prob.tex[1])}<br>They cross at \\((${prob.x},\\ ${prob.y})\\), the solution of the system.`;
+  $("explain").innerHTML = h; $("explain").hidden = false; math($("explain"));
+}
+$("show").onclick = () => { if (!solved) { st.s = 0; $("sS").textContent = 0; } shown = true; $("fb").innerHTML = `<div class="feedback bad">The correct graph is shown in gold.</div>`; showExplain(); draw(); };
+$("clear").onclick = () => { if (shown || solved) return; pts = [[], []]; shadeAt = null; styleTouched = false; $("fb").innerHTML = ""; refresh(); };
+$("next").onclick = () => { styleTouched = false; newProblem(); };
+function setDash(d) { dashed = d; $("bSolid").setAttribute("aria-pressed", !d); $("bDashed").setAttribute("aria-pressed", d); }
+$("bSolid").onclick = () => { setDash(false); styleTouched = true; refresh(); };
+$("bDashed").onclick = () => { setDash(true); styleTouched = true; refresh(); };
+["ix", "iy"].forEach((id) => $(id).addEventListener("input", () => refresh()));
+function setMode(m) {
+  mode = m; ["Line", "Ineq", "Sys"].forEach((k) => $("m" + k).setAttribute("aria-pressed", ({ Line: "line", Ineq: "ineq", Sys: "sys" })[k] === m));
+  history.replaceState(null, "", "?mode=" + m); styleTouched = false; newProblem();
+}
+$("mLine").onclick = () => setMode("line"); $("mIneq").onclick = () => setMode("ineq"); $("mSys").onclick = () => setMode("sys");
+$("form").onchange = () => { styleTouched = false; newProblem(); };
+window.addEventListener("resize", resize);
+window.addEventListener("load", () => { const m = new URLSearchParams(location.search).get("mode"); resize(); setMode(["line", "ineq", "sys"].includes(m) ? m : "line"); });
+</script>
+</body>
+</html>
