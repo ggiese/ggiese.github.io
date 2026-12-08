@@ -62,3 +62,7 @@ assets/
 3. Commit. The site updates at https://ggiese.github.io within a minute or two.
 
 Math formulas use KaTeX loaded from cdn.jsdelivr.net, and fonts come from Google Fonts. If either is blocked on a network, the pages still work, with plain text math and system fonts.
+
+## Syllabi
+
+Each class has a syllabus page (`classes/syllabus-*.html`) with a **Download PDF** button. The PDFs in `assets/files/syllabi/` are copies of those pages with ¾-inch margins built in. When you change a syllabus page, make a new PDF too (or ask Claude to), so the two match.
