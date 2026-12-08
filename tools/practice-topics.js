@@ -127,11 +127,50 @@ const TR = "Advanced Algebra · Test Review (Ch. 1–3, 5.1–5.4)";
 const CF = "Calculus · Final Review (Ch. 1–3, 5, 8.7)";
 const AA = "Applied Algebra · Final Review";
 
+/* ---------- helpers for the Semester 2 topics ---------- */
+const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
+const nCr = (n, r) => Math.round(fact(n) / (fact(r) * fact(n - r)));
+const nPr = (n, r) => Math.round(fact(n) / fact(n - r));
+// P(Z < z) for the standard normal distribution
+function normCdf(z) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const e = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+  return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+}
+const r4 = (x) => Math.round(x * 10000) / 10000;
+const z2 = (z) => (Math.round(z * 100) / 100).toFixed(2);
+const vm = (v, p) => (p === 0 ? v : `${v} ${p > 0 ? "-" : "+"} ${Math.abs(p)}`);   // x - p with any variable
+// Exact trig values as text ("√3/2") and TeX
+const EXACT = [[0, "0"], [0.5, "1/2"], [Math.SQRT2 / 2, "√2/2"], [Math.sqrt(3) / 2, "√3/2"], [1, "1"], [Math.sqrt(3) / 3, "√3/3"], [Math.sqrt(3), "√3"]];
+function exactStr(v) {
+  if (Math.abs(v) > 1e6) return "undefined";
+  for (const [x, s] of EXACT) if (Math.abs(Math.abs(v) - x) < 1e-9) return (v < -1e-9 && s !== "0" ? "-" : "") + s;
+  return null;
+}
+const exactTex = (s) => s === "undefined" ? "\\text{undefined}" : s.replace(/√(\d)\/(\d)/, "\\tfrac{\\sqrt{$1}}{$2}").replace(/^(-?)1\/2$/, "$1\\tfrac{1}{2}").replace(/√(\d)/, "\\sqrt{$1}");
+// n·π/d in lowest terms, as TeX and as text
+function piParts(n, d) { const g = gcd(n, d) || 1; return [n / g, d / g]; }
+function piTex(n, d) {
+  [n, d] = piParts(n, d); if (n === 0) return "0";
+  const a = Math.abs(n), top = (a === 1 ? "" : a) + "\\pi", s = n < 0 ? "-" : "";
+  return d === 1 ? s + top : `${s}\\tfrac{${top}}{${d}}`;
+}
+function piText(n, d) {
+  [n, d] = piParts(n, d); if (n === 0) return "0";
+  const a = Math.abs(n), top = (a === 1 ? "" : a) + "π", s = n < 0 ? "-" : "";
+  return d === 1 ? s + top : `${s}${top}/${d}`;
+}
+const piArg = (k) => (k === 1 ? "\\pi x" : `\\tfrac{\\pi}{${k}}x`);
+const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]];
+const S2 = "Advanced Algebra · Semester 2";
+const pw1 = (base, e) => (e === 1 ? `${base}` : `${base}^{${e}}`);   // x^{1} → x
+
 /* Exams for Review Mix and Mock Test. A topic joins an exam with
    exam: "calc" and ch: N  (topics with only ch: N belong to "alg2"). */
 const EXAMS = {
   alg2: { title: "Advanced Algebra Test: Ch. 1–3 & 5.1–5.4", chapters: [[1, "Ch. 1"], [2, "Ch. 2"], [3, "Ch. 3"], [5, "5.1–5.4"]] },
   applied: { title: "Applied Algebra Final", chapters: [[1, "Integers & Expressions"], [2, "Linear Equations"], [3, "Graphing Equations"], [4, "Linear Inequalities"], [5, "Graphing Inequalities"], [6, "Systems"]] },
+  alg2s2: { title: "Advanced Algebra Semester 2", chapters: [[5, "5.5–5.8"], [6, "Ch. 6 Exp & Log"], [7, "Ch. 7 Unit Circle"], [8, "Ch. 8 Periodic"], [13, "Ch. 13 Sequences & Probability"], [106, "Stats Ch. 6 Normal"]] },
   calc: { title: "Calculus Final: Ch. 1–3, 5 & 8.7", chapters: [[1, "Ch. 1 Limits"], [2, "Ch. 2 Derivatives"], [3, "Ch. 3 Applications"], [5, "Ch. 5 Log/Exp/Inverse"], [8, "8.7 L'Hôpital"]] },
 };
 
@@ -642,10 +681,23 @@ const TOPICS = {
   }},
 
   /* =======================================================
-     Other Advanced Algebra topics (not on the Ch. 1–3, 5.1–5.4 test)
+     Advanced Algebra — Semester 2
+     5.5–5.8, Ch. 6, 7, 8, 13 (Algebra and Trigonometry 2e)
+     and Ch. 6 of Introductory Statistics 2e (ch: 106).
+     These topics appear in the Semester 2 Review Mix and Mock Test.
      ======================================================= */
 
-  "rational-functions": { course: "Advanced Algebra", name: "5.6 Rational functions: asymptotes & holes", gen() {
+  /* ---------- Chapter 5 (second half) ---------- */
+  "rational-zeros": { course: S2, exam: "alg2s2", ch: 5, name: "5.5 Zeros of polynomials (Rational Zero Theorem)", gen() {
+    let r; do { r = [RNZ(-5, 5), RNZ(-5, 5), RNZ(-5, 5)]; } while (new Set(r).size < 3 || Math.abs(r[0] * r[1] * r[2]) > 60);
+    const [p, q, s] = r, c0 = -p * q * s;
+    const divs = []; for (let d = 1; d <= Math.abs(c0); d++) if (c0 % d === 0) divs.push(d);
+    return { prompt: `Find all real zeros of \\(f(x) = ${poly([1, -(p + q + s), p * q + p * s + q * s, c0])}\\). Enter them in any order.`,
+      fields: [p, q, s].map((z) => ({ label: "x =", answer: z, group: "z" })),
+      explain: `By the Rational Zero Theorem, a rational zero must be a factor of the constant term \\(${c0}\\) divided by a factor of the leading coefficient 1: \\(\\pm ${divs.join(",\\ \\pm ")}\\). Testing these, \\(f(${p}) = 0\\). Synthetic division by \\(${xm(p)}\\) leaves \\(${poly([1, -(q + s), q * s])}\\), which factors as \\((${xm(q)})(${xm(s)})\\). The zeros are \\(${p},\\ ${q},\\ ${s}\\).` };
+  }},
+
+  "rational-functions": { course: S2, exam: "alg2s2", ch: 5, name: "5.6 Rational functions: asymptotes & holes", gen() {
     const kind = pick(["linear", "lower", "hole"]);
     if (kind === "linear") {
       let a, b, c, d; do { a = RNZ(-6, 6); b = R(-9, 9); c = RNZ(-4, 4); d = R(-9, 9); } while (a * d - b * c === 0);
@@ -665,20 +717,405 @@ const TOPICS = {
       explain: `Factor: \\(\\dfrac{(${xm(p)})(${xm(q)})}{(${xm(p)})(${xm(r)})}\\). The common factor \\(${xm(p)}\\) cancels, leaving a <strong>hole</strong> at \\(x = ${p}\\). The remaining denominator gives the vertical asymptote \\(x = ${r}\\). The degrees are equal with leading coefficients 1 and 1, so \\(y = 1\\).` };
   }},
 
-  arithmetic: { course: "Advanced Algebra", name: "Arithmetic sequences: find the nth term", gen() {
+  "radical-inverse": { course: S2, exam: "alg2s2", ch: 5, name: "5.7 Inverses of radical & cubic functions", gen() {
+    if (Math.random() < 0.5) {
+      const h = R(-6, 6), k = R(-6, 6), t = R(1, 6), v = k + t, ans = t * t + h;
+      const inv = `${k === 0 ? "x^{2}" : `(${vm("x", k)})^{2}`}${pm(h)}`;
+      return { prompt: `\\(f(x) = \\sqrt{${vm("x", h)}}${pm(k)}\\) for \\(x \\ge ${h}\\). Find \\(f^{-1}(${v})\\) and the domain of \\(f^{-1}\\).`,
+        fields: [{ label: `f⁻¹(${v}) =`, answer: ans }, { label: "Domain of f⁻¹: x ≥", answer: k }],
+        explain: `Write \\(y = \\sqrt{${vm("x", h)}}${pm(k)}\\) and swap \\(x\\) and \\(y\\): \\(x = \\sqrt{${vm("y", h)}}${pm(k)}\\). Solve for \\(y\\): \\(${vm("x", k)} = \\sqrt{${vm("y", h)}}\\), so \\(f^{-1}(x) = ${inv}\\). Then \\(f^{-1}(${v}) = (${v}${pm(-k)})^{2}${pm(h)} = ${ans}\\). The domain of \\(f^{-1}\\) is the range of \\(f\\): since \\(\\sqrt{${vm("x", h)}} \\ge 0\\), \\(f(x) \\ge ${k}\\), so \\(x \\ge ${k}\\).` };
+    }
+    const a = pick([1, 2, -1, -2, 3]), c = R(-9, 9), t = RNZ(-3, 3), v = a * t ** 3 + c;
+    const inside = a === 1 ? vm("x", c) : `\\dfrac{${vm("x", c)}}{${a}}`;
+    return { prompt: `\\(f(x) = ${cf(a)}x^{3}${pm(c)}\\). Find \\(f^{-1}(${v})\\).`,
+      fields: [{ label: `f⁻¹(${v}) =`, answer: t }],
+      explain: `Swap \\(x\\) and \\(y\\): \\(x = ${cf(a)}y^{3}${pm(c)}\\). Solve: \\(y^{3} = ${inside}\\), so \\(f^{-1}(x) = \\sqrt[3]{${inside}}\\). Then \\(f^{-1}(${v}) = \\sqrt[3]{${a === 1 ? `${v}${pm(-c)}` : `\\tfrac{${v}${pm(-c)}}{${a}}`}} = \\sqrt[3]{${t ** 3}} = ${t}\\). Check: \\(f(${t}) = ${v}\\). ✓` };
+  }},
+
+  variation: { course: S2, exam: "alg2s2", ch: 5, name: "5.8 Direct, inverse & joint variation", gen() {
+    const kind = pick(["direct", "inverse", "joint"]);
+    const pw = (n) => (n === 1 ? "" : n === 2 ? "the square of " : "the cube of "), xe = (n, v = "x") => (n === 1 ? v : `${v}^{${n}}`);
+    if (kind === "direct") {
+      const n = pick([1, 1, 2, 3]), k = R(2, 6), x1 = R(2, 5); let x2; do { x2 = R(2, 9); } while (x2 === x1);
+      const y1 = k * x1 ** n, y2 = k * x2 ** n;
+      return { prompt: `\\(y\\) varies directly as ${pw(n)}\\(x\\). When \\(x = ${x1}\\), \\(y = ${y1}\\). Find \\(y\\) when \\(x = ${x2}\\).`,
+        fields: [{ label: "y =", answer: y2 }],
+        explain: `Write \\(y = k${xe(n)}\\). Then \\(${y1} = k(${x1})${n > 1 ? `^{${n}}` : ""}\\), so \\(k = ${k}\\). When \\(x = ${x2}\\): \\(y = ${k}(${x2})${n > 1 ? `^{${n}}` : ""} = ${y2}\\).` };
+    }
+    if (kind === "inverse") {
+      const n = pick([1, 1, 2]), x1 = R(2, 6), y1 = R(2, 9), k = y1 * x1 ** n; let x2; do { x2 = R(2, 10); } while (x2 === x1);
+      const y2 = k / x2 ** n;
+      return { prompt: `\\(y\\) varies inversely as ${pw(n)}\\(x\\). When \\(x = ${x1}\\), \\(y = ${y1}\\). Find \\(y\\) when \\(x = ${x2}\\).`,
+        fields: [{ label: "y =", answer: y2 }],
+        explain: `Write \\(y = \\dfrac{k}{${xe(n)}}\\). Then \\(${y1} = \\dfrac{k}{${x1}${n > 1 ? `^{${n}}` : ""}}\\), so \\(k = ${k}\\). When \\(x = ${x2}\\): \\(y = \\dfrac{${k}}{${x2 ** n}} = ${tnum(y2)}\\).` };
+    }
+    const k = R(2, 5), x1 = R(2, 6), z1 = R(2, 6), x2 = R(2, 9), z2v = R(2, 9), y1 = k * x1 * z1, y2 = k * x2 * z2v;
+    return { prompt: `\\(y\\) varies jointly as \\(x\\) and \\(z\\). When \\(x = ${x1}\\) and \\(z = ${z1}\\), \\(y = ${y1}\\). Find \\(y\\) when \\(x = ${x2}\\) and \\(z = ${z2v}\\).`,
+      fields: [{ label: "y =", answer: y2 }],
+      explain: `Write \\(y = kxz\\). Then \\(${y1} = k(${x1})(${z1})\\), so \\(k = ${k}\\). When \\(x = ${x2}\\) and \\(z = ${z2v}\\): \\(y = ${k}(${x2})(${z2v}) = ${y2}\\).` };
+  }},
+
+  /* ---------- Chapter 6: Exponential and Logarithmic Functions ---------- */
+  logs: { course: S2, exam: "alg2s2", ch: 6, name: "6.3 Evaluate logarithms", gen() {
+    const b = pick([2, 3, 4, 5, 10]), k = pick([-3, -2, -1, 0, 1, 2, 3, 4].filter((k) => !(b >= 5 && k > 3)));
+    const val = k >= 0 ? `${b ** k}` : `\\tfrac{1}{${b ** -k}}`;
+    if (Math.random() < 0.5) return { prompt: `Evaluate \\(\\log_{${b}} ${val}\\)`, fields: [{ label: "Answer", answer: k }],
+      explain: `Ask: \\(${b}\\) to what power gives \\(${val}\\)? Since \\(${b}^{${k}} = ${val}\\), \\(\\log_{${b}} ${val} = ${k}\\).` };
+    return { prompt: `Solve for \\(x\\): \\(\\log_{${b}} x = ${k}\\)`, fields: [{ label: "x =", answer: b ** k }],
+      explain: `Rewrite in exponential form: \\(x = ${b}^{${k}} = ${val}\\).` };
+  }},
+
+  "log-graphs": { course: S2, exam: "alg2s2", ch: 6, name: "6.4 Graphs of logs: asymptote & domain", gen() {
+    const a = pick([1, 1, -1, 2, -2]), c = R(-8, 8), d = R(-5, 5), b = pick(["2", "3", "10", "e"]), h = -c / a;
+    const fn = b === "e" ? "\\ln" : b === "10" ? "\\log" : `\\log_{${b}}`;
+    const ans = a > 0 ? [[h, false, INF, false]] : [[-INF, false, h, false]];
+    return { prompt: `\\(f(x) = ${fn}(${poly([a, c])})${pm(d)}\\). Find the vertical asymptote and the domain (interval notation).`,
+      fields: [{ label: "Vertical asymptote x =", answer: h }, { label: "Domain", type: "interval", answer: ans }],
+      explain: `You can only take the log of a positive number, so \\(${poly([a, c])} > 0\\), which gives \\(x ${a > 0 ? ">" : "<"} ${tnum(h)}\\)${a < 0 ? " (dividing by a negative flips the sign)" : ""}. The graph has a vertical asymptote where the inside equals 0: \\(x = ${tnum(h)}\\). Domain: \\(${tiv(ans)}\\). (The vertical shift \\(${d}\\) doesn't change either one.)` };
+  }},
+
+  "log-properties": { course: S2, exam: "alg2s2", ch: 6, name: "6.5 Logarithm properties", gen() {
+    const kind = pick(["condense", "power", "evaluate", "expand"]);
+    const b = pick([2, 3, 5, 7]);
+    if (kind === "condense") {
+      const A = R(2, 12), B = R(2, 12), divs = []; for (let d = 2; d <= A * B; d++) if ((A * B) % d === 0 && d !== A && d !== B && d < A * B) divs.push(d);
+      const C = pick(divs.length ? divs : [A * B]), ans = (A * B) / C;
+      return { prompt: `Write as a single logarithm: \\(\\log_{${b}} ${A} + \\log_{${b}} ${B} - \\log_{${b}} ${C} = \\log_{${b}} (\\ ?\\ )\\)`,
+        fields: [{ label: "Inside the log:", answer: ans }],
+        explain: `Product rule: \\(\\log_{${b}} ${A} + \\log_{${b}} ${B} = \\log_{${b}} (${A}\\cdot ${B}) = \\log_{${b}} ${A * B}\\). Quotient rule: \\(\\log_{${b}} ${A * B} - \\log_{${b}} ${C} = \\log_{${b}} \\tfrac{${A * B}}{${C}} = \\log_{${b}} ${ans}\\).` };
+    }
+    if (kind === "power") {
+      const n = pick([2, 3]), A = R(2, 5), C = R(2, 9), ans = A ** n / C;
+      return { prompt: `Write as a single logarithm: \\(${n}\\log_{${b}} ${A} - \\log_{${b}} ${C} = \\log_{${b}} (\\ ?\\ )\\)`,
+        fields: [{ label: "Inside the log:", answer: ans }],
+        explain: `Power rule: \\(${n}\\log_{${b}} ${A} = \\log_{${b}} ${A}^{${n}} = \\log_{${b}} ${A ** n}\\). Quotient rule: \\(\\log_{${b}} ${A ** n} - \\log_{${b}} ${C} = \\log_{${b}} ${tnum(ans)}\\).` };
+    }
+    if (kind === "evaluate") {
+      const bb = pick([2, 3, 5]), k = R(1, bb === 5 ? 2 : 4), m = pick([3, 6, 7, 10, 11].filter((m) => m % bb !== 0)), N = bb ** k * m;
+      return { prompt: `Evaluate without a calculator: \\(\\log_{${bb}} ${N} - \\log_{${bb}} ${m}\\)`,
+        fields: [{ label: "Answer", answer: k }],
+        explain: `Quotient rule: \\(\\log_{${bb}} ${N} - \\log_{${bb}} ${m} = \\log_{${bb}} \\tfrac{${N}}{${m}} = \\log_{${bb}} ${bb ** k} = ${k}\\), since \\(${pw1(bb, k)} = ${bb ** k}\\).` };
+    }
+    const p = R(2, 5), q = R(1, 4), r = R(2, 6), lg = `\\log_{${b}}`;
+    return { prompt: `Expand: \\(${lg}\\left(\\dfrac{x^{${p}}${q === 1 ? "y" : `y^{${q}}`}}{z^{${r}}}\\right) = A${lg} x + B${lg} y + C${lg} z\\). Find \\(A\\), \\(B\\) and \\(C\\).`,
+      fields: [{ label: "A =", answer: p }, { label: "B =", answer: q }, { label: "C =", answer: -r }],
+      explain: `Quotient rule, then product rule, then power rule: \\(${lg} x^{${p}} + ${lg} ${q === 1 ? "y" : `y^{${q}}`} - ${lg} z^{${r}} = ${p}${lg} x ${q === 1 ? "+" : `+ ${q}`}${lg} y - ${r}${lg} z\\). So \\(A = ${p}\\), \\(B = ${q}\\), \\(C = ${-r}\\).` };
+  }},
+
+  "exp-log-equations": { course: S2, exam: "alg2s2", ch: 6, name: "6.6 Exponential & logarithmic equations", gen() {
+    const kind = pick(["base", "decimal", "log", "logsum"]);
+    if (kind === "base") {
+      const g = pick([2, 3]), i = pick([1, 2]), n = R(2, g === 2 ? 7 : 5), q = R(-3, 3), L = g ** i, x = n / i - q;
+      return { prompt: `Solve: \\(${L}^{${poly([1, q])}} = ${g ** n}\\)`,
+        fields: [{ label: "x =", answer: x }],
+        explain: `Write both sides as powers of ${g}: \\(${i === 1 ? g : `(${g}^{${i}})`}^{${poly([1, q])}} = ${g}^{${n}}\\)${i > 1 ? `, so \\(${g}^{${poly([i, i * q])}} = ${g}^{${n}}\\)` : ""}. Set the exponents equal: \\(${poly([i, i * q])} = ${n}\\), so \\(x = ${tnum(x)}\\).` };
+    }
+    if (kind === "decimal") {
+      const A = R(2, 5), k = R(1, 3), m = pick([3, 5, 6, 7, 10, 12, 15, 20]), C = A * m, x = Math.log(m) / k;
+      return { prompt: `Solve: \\(${A}e^{${k === 1 ? "" : k}x} = ${C}\\). Round to the nearest hundredth.`,
+        fields: [{ label: "x ≈", answer: x, tol: 0.006 }],
+        explain: `Divide by ${A}: \\(e^{${k === 1 ? "" : k}x} = ${m}\\). Take the natural log of both sides: \\(${k === 1 ? "" : k}x = \\ln ${m}\\), so \\(x = ${k === 1 ? `\\ln ${m}` : `\\dfrac{\\ln ${m}}{${k}}`} \\approx ${x.toFixed(2)}\\).` };
+    }
+    if (kind === "log") {
+      const b = pick([2, 3, 5]), n = R(1, b === 5 ? 2 : 4), a = pick([1, 2, 3]), c = R(-9, 9), x = (b ** n - c) / a;
+      return { prompt: `Solve: \\(\\log_{${b}}(${poly([a, c])}) = ${n}\\)`,
+        fields: [{ label: "x =", answer: x }],
+        explain: `Rewrite in exponential form: \\(${poly([a, c])} = ${pw1(b, n)}${n > 1 ? ` = ${b ** n}` : ""}\\). Solve: \\(${cf(a)}x = ${b ** n - c}\\), so \\(x = ${tnum(x)}\\). Check: \\(${poly([a, c])} = ${b ** n} > 0\\). ✓` };
+    }
+    const b = pick([2, 3]), n = b === 2 ? R(3, 6) : R(2, 3), N = b ** n, pairs = [];
+    for (let s = 1; s * s < N; s++) if (N % s === 0) pairs.push([N / s, s]);
+    const [r, s] = pick(pairs), a = r - s;
+    return { prompt: `Solve: \\(\\log_{${b}} x + \\log_{${b}}(x - ${a}) = ${n}\\)`,
+      fields: [{ label: "x =", answer: r }],
+      explain: `Product rule: \\(\\log_{${b}}[x(x - ${a})] = ${n}\\), so \\(x(x - ${a}) = ${b}^{${n}} = ${N}\\). Then \\(${poly([1, -a, -N])} = 0\\), which factors as \\((x - ${r})(x + ${s}) = 0\\). So \\(x = ${r}\\) or \\(x = -${s}\\). Reject \\(x = -${s}\\): you can't take the log of a negative number. The solution is \\(x = ${r}\\).` };
+  }},
+
+  "exp-models": { course: S2, exam: "alg2s2", ch: 6, name: "6.7 Exponential models: interest, half-life, doubling", gen() {
+    const kind = pick(["compound", "continuous", "half", "double"]);
+    if (kind === "compound") {
+      const P = pick([500, 1000, 1500, 2000, 2500, 5000]), rp = pick([2, 3, 4, 5, 6, 7.5]), [n, nm] = pick([[1, "annually"], [2, "semiannually"], [4, "quarterly"], [12, "monthly"]]), t = R(3, 15);
+      const A = P * (1 + rp / 100 / n) ** (n * t);
+      return { prompt: `You invest $${P} at ${rp}% interest compounded ${nm}. How much is in the account after ${t} years? Round to the nearest cent.`,
+        fields: [{ label: "A ≈ $", answer: A, tol: 0.011 }],
+        explain: `\\(A = P\\left(1 + \\tfrac{r}{n}\\right)^{nt} = ${P}\\left(1 + \\tfrac{${rp / 100}}{${n}}\\right)^{${n}\\cdot ${t}} \\approx ${A.toFixed(2)}\\). The account has about $${A.toFixed(2)}.` };
+    }
+    if (kind === "continuous") {
+      const P = pick([500, 1000, 2000, 3000, 5000]), rp = pick([2, 3, 4, 5, 6, 8]), t = R(3, 20), A = P * Math.exp(rp / 100 * t);
+      return { prompt: `You invest $${P} at ${rp}% interest compounded continuously. How much is in the account after ${t} years? Round to the nearest cent.`,
+        fields: [{ label: "A ≈ $", answer: A, tol: 0.011 }],
+        explain: `\\(A = Pe^{rt} = ${P}e^{${rp / 100}\\cdot ${t}} \\approx ${A.toFixed(2)}\\).` };
+    }
+    if (kind === "half") {
+      const A0 = pick([80, 100, 200, 400, 500, 1000]), h = R(3, 30);
+      if (Math.random() < 0.5) {
+        const m = R(1, 4), t = h * m, A = A0 / 2 ** m;
+        return { prompt: `A substance has a half-life of ${h} days. You start with ${A0} mg. How much is left after ${t} days?`,
+          fields: [{ label: "Amount (mg) =", answer: A }],
+          explain: `${t} days is ${m === 1 ? "one half-life" : `\\(\\tfrac{${t}}{${h}} = ${m}\\) half-lives`}. \\(A = ${A0}${m === 1 ? "\\cdot \\tfrac{1}{2}" : `\\left(\\tfrac{1}{2}\\right)^{${m}}`} = ${tnum(A)}\\) mg.` };
+      }
+      let t; do { t = R(2, 60); } while (t % h === 0);
+      const A = A0 * 0.5 ** (t / h);
+      return { prompt: `A substance has a half-life of ${h} days. You start with ${A0} mg. How much is left after ${t} days? Round to the nearest tenth.`,
+        fields: [{ label: "Amount (mg) ≈", answer: A, tol: 0.051 }],
+        explain: `\\(A = A_0\\left(\\tfrac{1}{2}\\right)^{t/h} = ${A0}\\left(\\tfrac{1}{2}\\right)^{${t}/${h}} \\approx ${A.toFixed(1)}\\) mg.` };
+    }
+    const rp = pick([2, 3, 4, 5, 6, 7, 8, 9]), t = Math.log(2) / (rp / 100);
+    return { prompt: `An investment grows at ${rp}% per year, compounded continuously. How many years until it doubles? Round to the nearest tenth.`,
+      fields: [{ label: "t ≈", answer: t, tol: 0.051 }],
+      explain: `Doubling means \\(2P = Pe^{${rp / 100}t}\\). Divide by \\(P\\): \\(2 = e^{${rp / 100}t}\\). Take ln: \\(\\ln 2 = ${rp / 100}t\\), so \\(t = \\dfrac{\\ln 2}{${rp / 100}} \\approx ${t.toFixed(1)}\\) years.` };
+  }},
+
+  "exp-model-points": { course: S2, exam: "alg2s2", ch: 6, name: "6.8 Exponential model through two points", gen() {
+    const b = pick([2, 3, 4, 0.5, 1.5]), x1 = R(0, 2), x2 = x1 + pick([1, 2]);
+    const a = b === 0.5 ? pick([64, 96, 128, 160]) : b === 1.5 ? pick([16, 32, 48]) : R(2, 9);
+    const y1 = a * b ** x1, y2 = a * b ** x2, gap = x2 - x1;
+    return { prompt: `Find the exponential function \\(y = ab^{x}\\) whose graph passes through \\((${x1},\\ ${tnum(y1)})\\) and \\((${x2},\\ ${tnum(y2)})\\).`,
+      fields: [{ label: "a =", answer: a }, { label: "b =", answer: b }],
+      explain: `Divide the equations: \\(\\dfrac{${pw1("ab", x2)}}{${x1 === 0 ? "a" : pw1("ab", x1)}} = \\dfrac{${tnum(y2)}}{${tnum(y1)}}\\), so \\(${pw1("b", gap)} = ${tnum(y2 / y1)}\\)${gap > 1 ? ` and \\(b = ${tnum(b)}\\)` : ""}. Then ${x1 === 0 ? `\\(a = ${a}\\) (the y-value at \\(x = 0\\))` : `\\(${tnum(y1)} = a${pw1(`(${tnum(b)})`, x1)}\\), so \\(a = ${a}\\)`}. The model is \\(y = ${a}(${tnum(b)})^{x}\\)${b < 1 ? " (decay, since b < 1)" : " (growth, since b > 1)"}.` };
+  }},
+
+  /* ---------- Chapter 7: The Unit Circle ---------- */
+  angles: { course: S2, exam: "alg2s2", ch: 7, name: "7.1 Angles: radians, coterminal & reference angles", gen() {
+    const kind = pick(["toRad", "toDeg", "cot"]);
+    if (kind === "toRad") {
+      const deg = pick([15, 30, 45, 60, 90]) * R(1, 8) * pick([1, 1, 1, -1]);
+      return { prompt: `Convert \\(${deg}^\\circ\\) to radians. Give the coefficient of \\(\\pi\\) as a fraction (for example, 5/6 for \\(\\tfrac{5\\pi}{6}\\)).`,
+        fields: [{ label: "Coefficient of π =", answer: deg / 180 }],
+        explain: `Multiply by \\(\\tfrac{\\pi}{180^\\circ}\\): \\(${deg}^\\circ\\cdot \\tfrac{\\pi}{180^\\circ} = ${piTex(deg, 180)}\\).` };
+    }
+    if (kind === "toDeg") {
+      const d = pick([2, 3, 4, 6, 12]), n = RNZ(-2 * d, 3 * d), deg = (180 * n) / d;
+      return { prompt: `Convert \\(${piTex(n, d)}\\) radians to degrees.`,
+        fields: [{ label: "Degrees =", answer: deg }],
+        explain: `Multiply by \\(\\tfrac{180^\\circ}{\\pi}\\): \\(${piTex(n, d)}\\cdot \\tfrac{180^\\circ}{\\pi} = ${deg}^\\circ\\).` };
+    }
+    let a; do { a = R(-720, 1080); } while (a % 90 === 0 || (a >= 0 && a < 360));
+    const c = ((a % 360) + 360) % 360, q = Math.floor(c / 90) + 1, ref = [c, 180 - c, c - 180, 360 - c][q - 1];
+    return { prompt: `Find the angle between \\(0^\\circ\\) and \\(360^\\circ\\) that is coterminal with \\(${a}^\\circ\\), and its reference angle.`,
+      fields: [{ label: "Coterminal angle =", answer: c }, { label: "Reference angle =", answer: ref }],
+      explain: `${a > 0 ? "Subtract" : "Add"} \\(360^\\circ\\) until the angle is between \\(0^\\circ\\) and \\(360^\\circ\\): \\(${a}^\\circ ${a > 0 ? "-" : "+"} ${Math.abs(a - c)}^\\circ = ${c}^\\circ\\). It is in Quadrant ${["I", "II", "III", "IV"][q - 1]}, so the reference angle is ${["the angle itself", `\\(180^\\circ - ${c}^\\circ\\)`, `\\(${c}^\\circ - 180^\\circ\\)`, `\\(360^\\circ - ${c}^\\circ\\)`][q - 1]} \\(= ${ref}^\\circ\\).` };
+  }},
+
+  "right-triangle": { course: S2, exam: "alg2s2", ch: 7, name: "7.2 Right triangle trigonometry", gen() {
+    const kind = pick(["side", "ratios", "angle"]);
+    const note = "In right triangle \\(ABC\\), \\(C\\) is the right angle. Side \\(a\\) is opposite \\(A\\), side \\(b\\) is opposite \\(B\\), and \\(c\\) is the hypotenuse.";
+    if (kind === "side") {
+      const A = R(15, 75), rad = (A * Math.PI) / 180, given = pick(["c", "b", "a"]), len = R(4, 30);
+      let want, val, how;
+      if (given === "c") { want = pick(["a", "b"]); val = want === "a" ? len * Math.sin(rad) : len * Math.cos(rad); how = want === "a" ? `\\(\\sin ${A}^\\circ = \\dfrac{a}{${len}}\\), so \\(a = ${len}\\sin ${A}^\\circ\\)` : `\\(\\cos ${A}^\\circ = \\dfrac{b}{${len}}\\), so \\(b = ${len}\\cos ${A}^\\circ\\)`; }
+      else if (given === "b") { want = pick(["a", "c"]); val = want === "a" ? len * Math.tan(rad) : len / Math.cos(rad); how = want === "a" ? `\\(\\tan ${A}^\\circ = \\dfrac{a}{${len}}\\), so \\(a = ${len}\\tan ${A}^\\circ\\)` : `\\(\\cos ${A}^\\circ = \\dfrac{${len}}{c}\\), so \\(c = \\dfrac{${len}}{\\cos ${A}^\\circ}\\)`; }
+      else { want = pick(["b", "c"]); val = want === "b" ? len / Math.tan(rad) : len / Math.sin(rad); how = want === "b" ? `\\(\\tan ${A}^\\circ = \\dfrac{${len}}{b}\\), so \\(b = \\dfrac{${len}}{\\tan ${A}^\\circ}\\)` : `\\(\\sin ${A}^\\circ = \\dfrac{${len}}{c}\\), so \\(c = \\dfrac{${len}}{\\sin ${A}^\\circ}\\)`; }
+      return { prompt: `${note} If \\(A = ${A}^\\circ\\) and \\(${given} = ${len}\\), find \\(${want}\\). Round to the nearest hundredth.`,
+        fields: [{ label: `${want} ≈`, answer: val, tol: 0.006 }],
+        explain: `${how} \\(\\approx ${val.toFixed(2)}\\). (Make sure your calculator is in degree mode.)` };
+    }
+    const [p, q, h] = pick(TRIPLES), [a, b] = Math.random() < 0.5 ? [p, q] : [q, p];
+    if (kind === "ratios") {
+      return { prompt: `${note} If \\(a = ${a}\\), \\(b = ${b}\\) and \\(c = ${h}\\), find \\(\\sin A\\), \\(\\cos A\\) and \\(\\tan A\\) as fractions.`,
+        fields: [{ label: "sin A =", answer: a / h }, { label: "cos A =", answer: b / h }, { label: "tan A =", answer: a / b }],
+        explain: `SOH-CAH-TOA from angle \\(A\\): opposite \\(= ${a}\\), adjacent \\(= ${b}\\), hypotenuse \\(= ${h}\\). \\(\\sin A = \\tfrac{${a}}{${h}}${gcd(a, h) > 1 ? ` = ${tnum(a / h)}` : ""}\\), \\(\\cos A = \\tfrac{${b}}{${h}}${gcd(b, h) > 1 ? ` = ${tnum(b / h)}` : ""}\\), \\(\\tan A = \\tfrac{${a}}{${b}}${gcd(a, b) > 1 ? ` = ${tnum(a / b)}` : ""}\\).` };
+    }
+    const A = (Math.atan(a / b) * 180) / Math.PI;
+    return { prompt: `${note} If \\(a = ${a}\\) and \\(b = ${b}\\), find angle \\(A\\) in degrees. Round to the nearest tenth.`,
+      fields: [{ label: "A ≈", answer: A, tol: 0.051 }],
+      explain: `\\(\\tan A = \\dfrac{\\text{opposite}}{\\text{adjacent}} = \\dfrac{${a}}{${b}}\\), so \\(A = \\tan^{-1}\\left(\\dfrac{${a}}{${b}}\\right) \\approx ${A.toFixed(1)}^\\circ\\).` };
+  }},
+
+  "unit-circle": { course: S2, exam: "alg2s2", ch: 7, name: "7.3 Unit circle: exact values", gen() {
+    const d = pick([6, 4, 3, 2, 6, 4]), n = R(0, 2 * d - 1), fn = pick(["sin", "cos", "tan"]), t = (n * Math.PI) / d;
+    const x = exactStr(Math.cos(t)), y = exactStr(Math.sin(t)), ans = exactStr(Math[fn](t));
+    const opts = fn === "tan" ? ["undefined", "-√3", "-1", "-√3/3", "0", "√3/3", "1", "√3"] : ["-1", "-√3/2", "-√2/2", "-1/2", "0", "1/2", "√2/2", "√3/2", "1"];
+    return { prompt: `Find the exact value of \\(\\${fn}\\left(${piTex(n, d)}\\right)\\).`,
+      fields: [{ label: "Exact value", type: "choice", options: opts, answer: ans }],
+      explain: `The angle \\(${piTex(n, d)}\\) lands at the point \\(\\left(${exactTex(x)},\\ ${exactTex(y)}\\right)\\) on the unit circle, which is \\((\\cos\\theta,\\ \\sin\\theta)\\). ${fn === "tan" ? `\\(\\tan\\theta = \\tfrac{y}{x}\\), so the answer is \\(${exactTex(ans)}\\)${ans === "undefined" ? " (you can't divide by 0)" : ""}.` : `So \\(\\${fn}\\left(${piTex(n, d)}\\right) = ${exactTex(ans)}\\).`}` };
+  }},
+
+  "other-trig": { course: S2, exam: "alg2s2", ch: 7, name: "7.4 The other trig functions from one ratio", gen() {
+    const [p, q, h] = pick(TRIPLES.slice(0, 4)), Q = R(1, 4), sx = Q === 1 || Q === 4 ? 1 : -1, sy = Q <= 2 ? 1 : -1;
+    const [u, v] = Math.random() < 0.5 ? [p, q] : [q, p], x = sx * u, y = sy * v, r = h;
+    const vals = { sin: y / r, cos: x / r, tan: y / x, csc: r / y, sec: r / x, cot: x / y };
+    const given = pick(["sin", "cos", "tan"]), rest = ["sin", "cos", "tan", "csc", "sec", "cot"].filter((f) => f !== given);
+    return { prompt: `\\(\\${given}\\theta = ${tnum(vals[given])}\\) and \\(\\theta\\) is in Quadrant ${["I", "II", "III", "IV"][Q - 1]}. Find the other five trig values.`,
+      fields: rest.map((f) => ({ label: `${f} θ =`, answer: vals[f] })),
+      explain: `Draw a reference triangle in Quadrant ${["I", "II", "III", "IV"][Q - 1]} with \\(x = ${x}\\), \\(y = ${y}\\), \\(r = ${r}\\) (\\(x^2 + y^2 = r^2\\): \\(${u * u} + ${v * v} = ${r * r}\\)). Then \\(\\sin\\theta = \\tfrac{y}{r} = ${tnum(vals.sin)}\\), \\(\\cos\\theta = \\tfrac{x}{r} = ${tnum(vals.cos)}\\), \\(\\tan\\theta = \\tfrac{y}{x} = ${tnum(vals.tan)}\\), and the reciprocals: \\(\\csc\\theta = ${tnum(vals.csc)}\\), \\(\\sec\\theta = ${tnum(vals.sec)}\\), \\(\\cot\\theta = ${tnum(vals.cot)}\\).` };
+  }},
+
+  /* ---------- Chapter 8: Periodic Functions ---------- */
+  "sinusoid-features": { course: S2, exam: "alg2s2", ch: 8, name: "8.1 Sine & cosine graphs: amplitude, period, midline", gen() {
+    const A = RNZ(-5, 5), k = pick([1, 2, 3, 4, 6]), D = R(-4, 4), fn = pick(["sin", "cos"]), amp = Math.abs(A);
+    return { prompt: `For \\(y = ${cf(A)}\\${fn}\\left(${piArg(k)}\\right)${pm(D)}\\), find the amplitude, period, midline and maximum value.`,
+      fields: [{ label: "Amplitude =", answer: amp }, { label: "Period =", answer: 2 * k }, { label: "Midline y =", answer: D }, { label: "Maximum =", answer: D + amp }],
+      explain: `In \\(y = A\\${fn}(Bx) + D\\): amplitude \\(= |A| = ${amp}\\). Period \\(= \\dfrac{2\\pi}{B} = \\dfrac{2\\pi}{${k === 1 ? "\\pi" : `\\pi/${k}`}} = ${2 * k}\\). Midline \\(y = D = ${D}\\). Maximum \\(= D + |A| = ${D + amp}\\)${A < 0 ? ` (the negative \\(A\\) reflects the graph but doesn't change the amplitude)` : ""}.` };
+  }},
+
+  "tan-sec-graphs": { course: S2, exam: "alg2s2", ch: 8, name: "8.2 Tangent, cotangent, secant & cosecant graphs", gen() {
+    const fn = pick(["tan", "cot", "sec", "csc"]), k = pick([1, 2, 3, 4, 6]), A = RNZ(-4, 4);
+    const per = fn === "tan" || fn === "cot" ? k : 2 * k, asym = fn === "tan" || fn === "sec" ? k / 2 : k;
+    const why = { tan: `\\(\\tan\\) is not defined where \\(\\cos = 0\\): \\(${piArg(k)} = \\tfrac{\\pi}{2}\\)`, sec: `\\(\\sec\\) is not defined where \\(\\cos = 0\\): \\(${piArg(k)} = \\tfrac{\\pi}{2}\\)`,
+      cot: `\\(\\cot\\) is not defined where \\(\\sin = 0\\): \\(${piArg(k)} = \\pi\\)`, csc: `\\(\\csc\\) is not defined where \\(\\sin = 0\\): \\(${piArg(k)} = \\pi\\)` }[fn];
+    return { prompt: `For \\(y = ${cf(A)}\\${fn}\\left(${piArg(k)}\\right)\\), find the period and the first vertical asymptote to the right of \\(x = 0\\).`,
+      fields: [{ label: "Period =", answer: per }, { label: "Asymptote x =", answer: asym }],
+      explain: `Period: \\(${fn === "tan" || fn === "cot" ? "\\dfrac{\\pi}{B}" : "\\dfrac{2\\pi}{B}"}\\) with \\(B = ${k === 1 ? "\\pi" : `\\tfrac{\\pi}{${k}}`}\\), so the period is \\(${per}\\). Asymptote: ${why}, so \\(x = ${tnum(asym)}\\).` };
+  }},
+
+  "inverse-trig": { course: S2, exam: "alg2s2", ch: 8, name: "8.3 Inverse trig functions: exact values", gen() {
+    const fn = pick(["sin", "cos", "tan"]);
+    const inputs = fn === "tan" ? ["-√3", "-1", "-√3/3", "0", "√3/3", "1", "√3"] : ["-1", "-√3/2", "-√2/2", "-1/2", "0", "1/2", "√2/2", "√3/2", "1"];
+    const s = pick(inputs), v = (s.startsWith("-") ? -1 : 1) * EXACT.find((e) => e[1] === s.replace("-", ""))[0];
+    const ang = Math["a" + fn](v), n = Math.round(ang / (Math.PI / 12)), ans = piText(n, 12);
+    const opts = ["-π/2", "-π/3", "-π/4", "-π/6", "0", "π/6", "π/4", "π/3", "π/2", "2π/3", "3π/4", "5π/6", "π"];
+    const range = { sin: "\\left[-\\tfrac{\\pi}{2},\\ \\tfrac{\\pi}{2}\\right]", cos: "[0,\\ \\pi]", tan: "\\left(-\\tfrac{\\pi}{2},\\ \\tfrac{\\pi}{2}\\right)" }[fn];
+    return { prompt: `Find the exact value of \\(\\${fn}^{-1}\\left(${exactTex(s)}\\right)\\) in radians.`,
+      fields: [{ label: "Angle", type: "choice", options: opts, answer: ans }],
+      explain: `Find the angle in the range \\(${range}\\) whose ${fn === "sin" ? "sine" : fn === "cos" ? "cosine" : "tangent"} is \\(${exactTex(s)}\\). Since \\(\\${fn}\\left(${piTex(n, 12)}\\right) = ${exactTex(s)}\\), the answer is \\(${piTex(n, 12)}\\).` };
+  }},
+
+  /* ---------- Chapter 13: Sequences, Probability and Counting ---------- */
+  arithmetic: { course: S2, exam: "alg2s2", ch: 13, name: "13.2 Arithmetic sequences: find the nth term", gen() {
     const a1 = R(-10, 15), d = RNZ(-6, 8), n = R(12, 40);
     const t = [0, 1, 2, 3].map((k) => a1 + k * d), ans = a1 + (n - 1) * d;
     return { prompt: `Find \\(a_{${n}}\\) for the arithmetic sequence \\(${t.join(",\\ ")},\\ \\dots\\)`,
       fields: [{ label: `a${n} =`, answer: ans }],
       explain: `\\(d = ${t[1]} - ${par(t[0])} = ${d}\\). Then \\(a_{${n}} = a_1 + (n-1)d = ${a1} + (${n - 1})(${d}) = ${ans}\\).` };
   }},
-  geometric: { course: "Advanced Algebra", name: "Geometric sequences: find the nth term", gen() {
+  geometric: { course: S2, exam: "alg2s2", ch: 13, name: "13.3 Geometric sequences: find the nth term", gen() {
     const r = pick([2, 3, -2, -3, 2, 3]), a1 = pick([1, 2, 3, 4, 5, -2, -3]), n = R(5, 8);
     const t = [0, 1, 2, 3].map((k) => a1 * r ** k), ans = a1 * r ** (n - 1);
     return { prompt: `Find \\(a_{${n}}\\) for the geometric sequence \\(${t.join(",\\ ")},\\ \\dots\\)`,
       fields: [{ label: `a${n} =`, answer: ans }],
       explain: `\\(r = \\dfrac{${t[1]}}{${t[0]}} = ${r}\\). Then \\(a_{${n}} = a_1 r^{n-1} = ${a1}\\cdot(${r})^{${n - 1}} = ${ans}\\).` };
   }},
+
+  series: { course: S2, exam: "alg2s2", ch: 13, name: "13.4 Series: arithmetic, geometric & infinite sums", gen() {
+    const kind = pick(["arith", "sigma", "geo", "inf"]);
+    if (kind === "arith" || kind === "sigma") {
+      const a = RNZ(-4, 6), b = R(-8, 8), n = R(8, 30), a1 = a + b, an = a * n + b, S = (n * (a1 + an)) / 2;
+      const intro = kind === "sigma" ? `Evaluate \\(\\displaystyle\\sum_{k=1}^{${n}} (${poly([a, b], "k")})\\).`
+        : `Find the sum of the first ${n} terms of the arithmetic sequence \\(${a1},\\ ${a1 + a},\\ ${a1 + 2 * a},\\ \\dots\\)`;
+      return { prompt: intro, fields: [{ label: "Sum =", answer: S }],
+        explain: `The terms form an arithmetic sequence with \\(a_1 = ${a1}\\), \\(d = ${a}\\) and \\(a_{${n}} = ${an}\\). \\(S_n = \\dfrac{n(a_1 + a_n)}{2} = \\dfrac{${n}(${a1} + ${par(an)})}{2} = ${S}\\).` };
+    }
+    if (kind === "geo") {
+      const r = pick([2, 3, -2, 0.5]), a1 = r === 0.5 ? pick([64, 128, 256]) : pick([1, 2, 3, 5]), n = R(5, 8), S = (a1 * (1 - r ** n)) / (1 - r);
+      const t = [0, 1, 2].map((k) => tnum(a1 * r ** k));
+      return { prompt: `Find the sum of the first ${n} terms of the geometric sequence \\(${t.join(",\\ ")},\\ \\dots\\)`,
+        fields: [{ label: "Sum =", answer: S }],
+        explain: `\\(a_1 = ${a1}\\), \\(r = ${tnum(r)}\\). \\(S_n = \\dfrac{a_1(1 - r^n)}{1 - r} = \\dfrac{${a1}\\left(1 - (${tnum(r)})^{${n}}\\right)}{1 - ${par(r === 0.5 ? "\\tfrac{1}{2}" : r)}} = ${tnum(S)}\\).` };
+    }
+    const r = pick([0.5, 1 / 3, -0.5, 2 / 3, 0.25, -1 / 3]), a1 = pick([3, 4, 6, 8, 9, 12, 18, 24]), S = a1 / (1 - r);
+    const t = [0, 1, 2].map((k) => tnum(a1 * r ** k));
+    return { prompt: `Find the sum of the infinite geometric series \\(${t[0]} + ${t[1]} + ${t[2]} + \\cdots\\)`.replace(/\+ -/g, "- "),
+      fields: [{ label: "Sum =", answer: S }],
+      explain: `\\(r = ${tnum(r)}\\), and \\(|r| < 1\\), so the series has a sum: \\(S = \\dfrac{a_1}{1 - r} = \\dfrac{${a1}}{1 - \\left(${tnum(r)}\\right)} = ${tnum(S)}\\).` };
+  }},
+
+  counting: { course: S2, exam: "alg2s2", ch: 13, name: "13.5 Counting: multiplication principle, permutations, combinations", gen() {
+    const kind = pick(["fcp", "perm", "comb"]);
+    if (kind === "fcp") {
+      const s = R(3, 8), p = R(2, 6), h = R(2, 4), ans = s * p * h;
+      return { prompt: `You have ${s} shirts, ${p} pairs of pants and ${h} pairs of shoes. How many different outfits can you make?`,
+        fields: [{ label: "Outfits =", answer: ans }],
+        explain: `Multiplication principle: \\(${s}\\cdot ${p}\\cdot ${h} = ${ans}\\).` };
+    }
+    if (kind === "perm") {
+      const n = R(8, 25), r = pick([2, 3, 4]), roles = ["president", "vice president", "secretary", "treasurer"].slice(0, r), ans = nPr(n, r);
+      return { prompt: `A club has ${n} members. In how many ways can it choose a ${roles.slice(0, -1).join(", ")} and ${roles[r - 1]}? (No one holds two jobs.)`,
+        fields: [{ label: "Ways =", answer: ans }],
+        explain: `Order matters (each job is different), so use a permutation: \\(P(${n},\\ ${r}) = \\dfrac{${n}!}{${n - r}!} = ${Array.from({ length: r }, (_, i) => n - i).join("\\cdot ")} = ${ans}\\).` };
+    }
+    const n = R(6, 20), r = R(2, Math.min(5, n - 2)), ans = nCr(n, r);
+    return { prompt: `In how many ways can a committee of ${r} people be chosen from a group of ${n}?`,
+      fields: [{ label: "Ways =", answer: ans }],
+      explain: `Order doesn't matter, so use a combination: \\(C(${n},\\ ${r}) = \\dfrac{${n}!}{${r}!\\,${n - r}!} = ${ans}\\).` };
+  }},
+
+  binomial: { course: S2, exam: "alg2s2", ch: 13, name: "13.6 Binomial Theorem: find a coefficient", gen() {
+    let n, a, b, k, c; do { n = R(4, 7); a = pick([1, 2, 3, -1, -2]); b = pick([1, 2, 3, -1, -2, -3]); k = R(1, n - 1); c = nCr(n, k) * a ** k * b ** (n - k); } while (Math.abs(c) > 50000);
+    const ax = a === 1 ? "x" : a === -1 ? "-x" : `${a}x`;
+    return { prompt: `Find the coefficient of \\(${pw1("x", k)}\\) in the expansion of \\((${poly([a, b])})^{${n}}\\).`,
+      fields: [{ label: "Coefficient =", answer: c }],
+      explain: `The term with \\(${pw1("x", k)}\\) is \\(\\dbinom{${n}}{${k}}${pw1(`(${ax})`, k)}${pw1(`(${b})`, n - k)}\\). Its coefficient is \\(${nCr(n, k)}\\cdot ${pw1(`(${a})`, k)}\\cdot ${pw1(`(${b})`, n - k)} = ${nCr(n, k)}\\cdot ${par(a ** k)}\\cdot ${par(b ** (n - k))} = ${c}\\).` };
+  }},
+
+  probability: { course: S2, exam: "alg2s2", ch: 13, name: "13.7 Probability", gen() {
+    const kind = pick(["dice", "marbles", "coins", "cards"]);
+    if (kind === "dice") {
+      const s = R(2, 12), ways = 6 - Math.abs(s - 7);
+      return { prompt: `Two fair dice are rolled. What is the probability that the sum is ${s}? Give a fraction.`,
+        fields: [{ label: "P =", answer: ways / 36 }],
+        explain: `There are \\(6\\cdot 6 = 36\\) equally likely outcomes, and ${ways} of them have a sum of ${s}. \\(P = \\tfrac{${ways}}{36}${gcd(ways, 36) > 1 ? ` = ${frac(ways, 36)}` : ""}\\).` };
+    }
+    if (kind === "marbles") {
+      const r = R(2, 8), bl = R(2, 8), g = R(1, 6), T = r + bl + g, repl = Math.random() < 0.5;
+      const ans = repl ? (r / T) ** 2 : (r * (r - 1)) / (T * (T - 1));
+      return { prompt: `A bag has ${r} red, ${bl} blue and ${g} green marbles. You draw two marbles ${repl ? "<strong>with</strong>" : "<strong>without</strong>"} replacement. What is the probability that both are red?`,
+        fields: [{ label: "P =", answer: ans }],
+        explain: repl ? `With replacement, each draw is \\(\\tfrac{${r}}{${T}}\\): \\(\\tfrac{${r}}{${T}}\\cdot \\tfrac{${r}}{${T}} = ${tnum(ans)}\\).`
+          : `Without replacement, there is one fewer red and one fewer marble on the second draw: \\(\\tfrac{${r}}{${T}}\\cdot \\tfrac{${r - 1}}{${T - 1}} = ${tnum(ans)}\\).` };
+    }
+    if (kind === "coins") {
+      const n = R(2, 6), ans = 1 - 1 / 2 ** n;
+      return { prompt: `A fair coin is flipped ${n} times. What is the probability of getting at least one head?`,
+        fields: [{ label: "P =", answer: ans }],
+        explain: `Use the complement. The only way to get no heads is all tails: \\(\\left(\\tfrac{1}{2}\\right)^{${n}} = \\tfrac{1}{${2 ** n}}\\). So \\(P(\\text{at least one head}) = 1 - \\tfrac{1}{${2 ** n}} = ${tnum(ans)}\\).` };
+    }
+    const [ev, cnt, why] = pick([["a heart", 13, "13 hearts"], ["a king", 4, "4 kings"], ["a red card", 26, "26 red cards"], ["a face card (jack, queen or king)", 12, "12 face cards"],
+      ["a heart or a king", 16, "13 hearts + 4 kings − 1 king of hearts (counted twice)"], ["a red card or a face card", 32, "26 red + 12 face − 6 red face cards"], ["a king or a queen", 8, "4 kings + 4 queens"]]);
+    return { prompt: `One card is drawn from a standard 52-card deck. What is the probability that it is ${ev}?`,
+      fields: [{ label: "P =", answer: cnt / 52 }],
+      explain: `Count the cards: ${why} \\(= ${cnt}\\). \\(P = \\tfrac{${cnt}}{52} = ${frac(cnt, 52)}\\).` };
+  }},
+
+  /* ---------- Introductory Statistics 2e, Chapter 6: The Normal Distribution ---------- */
+  "z-scores": { course: S2, exam: "alg2s2", ch: 106, name: "Stats 6.1 Standard normal: z-scores & table areas", gen() {
+    const kind = pick(["z", "x", "area"]);
+    if (kind !== "area") {
+      const mu = R(50, 100), sd = R(4, 15), z = pick([-2.5, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5, -1.25, 0.75, 1.75]), x = mu + z * sd;
+      if (kind === "z") return { prompt: `A distribution has mean \\(\\mu = ${mu}\\) and standard deviation \\(\\sigma = ${sd}\\). Find the z-score of \\(x = ${x}\\).`,
+        fields: [{ label: "z =", answer: z, tol: 0.006 }],
+        explain: `\\(z = \\dfrac{x - \\mu}{\\sigma} = \\dfrac{${x} - ${mu}}{${sd}} = ${z}\\). The value is ${Math.abs(z)} standard deviations ${z > 0 ? "above" : "below"} the mean.` };
+      return { prompt: `A distribution has mean \\(\\mu = ${mu}\\) and standard deviation \\(\\sigma = ${sd}\\). Which value has a z-score of \\(${z}\\)?`,
+        fields: [{ label: "x =", answer: x, tol: 0.006 }],
+        explain: `\\(x = \\mu + z\\sigma = ${mu} + (${z})(${sd}) = ${x}\\).` };
+    }
+    const type = pick(["lt", "gt", "between"]);
+    if (type === "between") {
+      let a, b; do { a = R(-250, 200) / 100; b = R(-200, 250) / 100; } while (b - a < 0.3);
+      const pa = r4(normCdf(a)), pb = r4(normCdf(b)), ans = r4(pb - pa);
+      return { prompt: `Use the z-table to find \\(P(${z2(a)} < Z < ${z2(b)})\\). Round to four decimal places.`,
+        fields: [{ label: "P ≈", answer: ans, tol: 0.0011 }],
+        explain: `The table gives areas to the left: \\(P(Z < ${z2(b)}) = ${pb.toFixed(4)}\\) and \\(P(Z < ${z2(a)}) = ${pa.toFixed(4)}\\). Subtract: \\(${pb.toFixed(4)} - ${pa.toFixed(4)} = ${ans.toFixed(4)}\\).` };
+    }
+    const z = R(-300, 300) / 100, p = r4(normCdf(z)), ans = type === "lt" ? p : r4(1 - p);
+    return { prompt: `Use the z-table to find \\(P(Z ${type === "lt" ? "<" : ">"} ${z2(z)})\\). Round to four decimal places.`,
+      fields: [{ label: "P ≈", answer: ans, tol: 0.0011 }],
+      explain: `The table gives the area to the left: \\(P(Z < ${z2(z)}) = ${p.toFixed(4)}\\).${type === "gt" ? ` The area to the right is \\(1 - ${p.toFixed(4)} = ${ans.toFixed(4)}\\).` : ""}` };
+  }},
+
+  "normal-probability": { course: S2, exam: "alg2s2", ch: 106, name: "Stats 6.2 Using the normal distribution", gen() {
+    const [ctx, mu, sd, unit] = pick([["Scores on a test", R(68, 80), pick([5, 10]), "points"], ["Adult heights in a town", R(63, 70), pick([2, 4]), "inches"],
+      ["Battery lifetimes", R(40, 60), pick([4, 5, 10]), "hours"], ["Daily high temperatures in May", R(72, 85), pick([4, 5]), "°F"]]);
+    const zx = () => mu + (R(-25, 25) / 10) * sd * 1, xv = () => Math.round(zx());
+    const zOf = (x) => (x - mu) / sd, type = pick(["lt", "gt", "between"]);
+    const intro = `${ctx} are normally distributed with mean ${mu} ${unit} and standard deviation ${sd} ${unit}.`;
+    if (type === "between") {
+      let a, b; do { a = xv(); b = xv(); } while (b - a < sd / 2);
+      const za = zOf(a), zb = zOf(b), pa = r4(normCdf(za)), pb = r4(normCdf(zb)), ans = r4(pb - pa);
+      return { prompt: `${intro} What is the probability that a randomly chosen value is between ${a} and ${b} ${unit}? Round to four decimal places.`,
+        fields: [{ label: "P ≈", answer: ans, tol: 0.0011 }],
+        explain: `Convert to z-scores: \\(z = \\tfrac{${a} - ${mu}}{${sd}} = ${z2(za)}\\) and \\(z = \\tfrac{${b} - ${mu}}{${sd}} = ${z2(zb)}\\). From the table: \\(${pb.toFixed(4)} - ${pa.toFixed(4)} = ${ans.toFixed(4)}\\).` };
+    }
+    const x = xv(), z = zOf(x), p = r4(normCdf(z)), ans = type === "lt" ? p : r4(1 - p);
+    return { prompt: `${intro} What is the probability that a randomly chosen value is ${type === "lt" ? "less" : "more"} than ${x} ${unit}? Round to four decimal places.`,
+      fields: [{ label: "P ≈", answer: ans, tol: 0.0011 }],
+      explain: `Convert to a z-score: \\(z = \\dfrac{${x} - ${mu}}{${sd}} = ${z2(z)}\\). The table gives \\(P(Z < ${z2(z)}) = ${p.toFixed(4)}\\).${type === "gt" ? ` For "more than," subtract from 1: \\(1 - ${p.toFixed(4)} = ${ans.toFixed(4)}\\).` : ""}` };
+  }},
+
+  /* =======================================================
+     Other Advanced Algebra topics (not on the Ch. 1–3, 5.1–5.4 test)
+     ======================================================= */
+
+
   slope: { course: "Advanced Algebra", name: "Slope between two points", gen() {
     let x1 = R(-8, 8), y1 = R(-8, 8), x2; do { x2 = R(-8, 8); } while (x2 === x1);
     const y2 = R(-8, 8), dy = y2 - y1, dx = x2 - x1;
@@ -694,14 +1131,6 @@ const TOPICS = {
     return { prompt: `Solve the system:\\[\\begin{cases} ${eq(a, b, e)} \\\\ ${eq(c, d, f)} \\end{cases}\\]`,
       fields: [{ label: "x =", answer: x }, { label: "y =", answer: y }],
       explain: `The solution is \\((${x},\\ ${y})\\). Check: \\(${a}(${x}) + ${par(b)}(${y}) = ${e}\\) and \\(${c}(${x}) + ${par(d)}(${y}) = ${f}\\). ✓` };
-  }},
-  logs: { course: "Advanced Algebra", name: "Evaluate logarithms", gen() {
-    const b = pick([2, 3, 4, 5, 10]), k = pick([-3, -2, -1, 0, 1, 2, 3, 4].filter((k) => !(b >= 5 && k > 3)));
-    const val = k >= 0 ? `${b ** k}` : `\\tfrac{1}{${b ** -k}}`;
-    if (Math.random() < 0.5) return { prompt: `Evaluate \\(\\log_{${b}} ${val}\\)`, fields: [{ label: "Answer", answer: k }],
-      explain: `Ask: \\(${b}\\) to what power gives \\(${val}\\)? Since \\(${b}^{${k}} = ${val}\\), \\(\\log_{${b}} ${val} = ${k}\\).` };
-    return { prompt: `Solve for \\(x\\): \\(\\log_{${b}} x = ${k}\\)`, fields: [{ label: "x =", answer: b ** k }],
-      explain: `Rewrite in exponential form: \\(x = ${b}^{${k}} = ${val}\\).` };
   }},
 
   /* =======================================================
