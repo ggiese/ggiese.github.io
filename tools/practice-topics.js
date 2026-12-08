@@ -131,7 +131,7 @@ const AA = "Applied Algebra · Final Review";
    exam: "calc" and ch: N  (topics with only ch: N belong to "alg2"). */
 const EXAMS = {
   alg2: { title: "Advanced Algebra Test: Ch. 1–3 & 5.1–5.4", chapters: [[1, "Ch. 1"], [2, "Ch. 2"], [3, "Ch. 3"], [5, "5.1–5.4"]] },
-  applied: { title: "Applied Algebra Final", chapters: [[1, "Integers & order of operations"], [2, "Expressions"], [3, "Equations & inequalities"], [4, "Graphing"], [5, "Systems"]] },
+  applied: { title: "Applied Algebra Final", chapters: [[1, "Integers & Expressions"], [2, "Linear Equations"], [3, "Graphing Equations"], [4, "Linear Inequalities"], [5, "Graphing Inequalities"], [6, "Systems"]] },
   calc: { title: "Calculus Final: Ch. 1–3, 5 & 8.7", chapters: [[1, "Ch. 1 Limits"], [2, "Ch. 2 Derivatives"], [3, "Ch. 3 Applications"], [5, "Ch. 5 Log/Exp/Inverse"], [8, "8.7 L'Hôpital"]] },
 };
 
@@ -706,11 +706,12 @@ const TOPICS = {
 
   /* =======================================================
      Applied Algebra — Final Review
-     Units: 1 integers & order of operations, 2 expressions,
-     3 equations & inequalities, 4 graphing, 5 systems
+     Units: 1 Integers and Expressions, 2 Solving Linear Equations,
+     3 Graphing Linear Equations, 4 Solving Linear Inequalities,
+     5 Graphing Linear Inequalities, 6 Systems of Equations
      ======================================================= */
 
-  /* ---------- Unit 1: Integers & order of operations ---------- */
+  /* ---------- Unit 1: Integers and Expressions ---------- */
 
   "integer-ops": { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Integer operations", gen() {
     const kind = pick(["add", "add", "sub", "sub", "mul", "div", "three"]);
@@ -781,9 +782,7 @@ const TOPICS = {
       explain: `Substitute, using parentheses around each value: ${steps}.` };
   }},
 
-  /* ---------- Unit 2: Simplifying expressions ---------- */
-
-  "combine-like-terms": { course: AA, exam: "applied", ch: 2, name: "Unit 2 · Combining like terms", gen() {
+  "combine-like-terms": { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Combining like terms", gen() {
     const terms = [{ c: RNZ(-9, 9), x: true }, { c: RNZ(-9, 9), x: false }, { c: RNZ(-9, 9), x: true }, { c: RNZ(-9, 9), x: false }];
     if (Math.random() < 0.4) terms.push({ c: RNZ(-9, 9), x: Math.random() < 0.5 });
     const order = shuffleArr(terms);
@@ -794,7 +793,7 @@ const TOPICS = {
       explain: `Group like terms. \\(x\\)-terms: ${terms.filter((t) => t.x).map((t) => par(t.c)).join(" + ")} = ${A}. Constants: ${terms.filter((t) => !t.x).map((t) => par(t.c)).join(" + ")} = ${B}. Answer: \\(${poly([A, B])}\\).` };
   }},
 
-  distributive: { course: AA, exam: "applied", ch: 2, name: "Unit 2 · Distributive property", gen() {
+  distributive: { course: AA, exam: "applied", ch: 1, name: "Unit 1 · Distributive property", gen() {
     const kind = pick(["one", "neg", "two", "two"]);
     let tex, A, B, steps;
     if (kind === "one") {
@@ -814,9 +813,9 @@ const TOPICS = {
       explain: `${steps}. Answer: \\(${poly([A, B])}\\).` };
   }},
 
-  /* ---------- Unit 3: Equations & inequalities ---------- */
+  /* ---------- Unit 2: Solving Linear Equations (then Unit 4: Solving Linear Inequalities) ---------- */
 
-  "two-step-equations": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · One- and two-step equations", gen() {
+  "two-step-equations": { course: AA, exam: "applied", ch: 2, name: "Unit 2 · One- and two-step equations", gen() {
     const x = R(-12, 12), kind = pick(["add", "mul", "two", "two", "div"]);
     if (kind === "add") { const b = RNZ(-15, 15), c = x + b;
       return { prompt: `Solve \\(x ${sgn(b)} = ${c}\\).`, fields: [{ label: "x =", answer: x }],
@@ -832,7 +831,7 @@ const TOPICS = {
       explain: `Undo the ${b > 0 ? "addition" : "subtraction"} first: \\(${term(a, "x")} = ${c} ${sgn(-b)} = ${c - b}\\). Then divide by ${a}: \\(x = ${x}\\).` };
   }},
 
-  "multi-step-equations": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Multi-step equations", gen() {
+  "multi-step-equations": { course: AA, exam: "applied", ch: 2, name: "Unit 2 · Multi-step equations", gen() {
     const x = R(-10, 10), kind = pick(["distrib", "both", "both", "distboth"]);
     if (kind === "distrib") {
       const a = RNZ(-6, 6), b = RNZ(-8, 8), c = R(-9, 9), d = a * (x + b) + c;
@@ -850,7 +849,7 @@ const TOPICS = {
       explain: `Distribute both sides: \\(${poly([a, a * b])} = ${poly([c, c * e + f])}\\). Collect \\(x\\)-terms: \\(${term(a - c, "x")} = ${c * e + f - a * b}\\), so \\(x = ${x}\\).` };
   }},
 
-  "equation-special-cases": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · One, none, or infinitely many solutions", gen() {
+  "equation-special-cases": { course: AA, exam: "applied", ch: 2, name: "Unit 2 · One, none, or infinitely many solutions", gen() {
     const OPT = ["One solution", "No solution", "Infinitely many solutions"], type = R(0, 2);
     const a = RNZ(-6, 6), b = RNZ(-6, 6), lhs = `${a}(${poly([1, b])})`;
     let rhs, why;
@@ -862,7 +861,7 @@ const TOPICS = {
       explain: `Distribute: ${why}` };
   }},
 
-  "inequalities-solve": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Solving linear inequalities", gen() {
+  "inequalities-solve": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Solving linear inequalities", gen() {
     const SIGNS = ["<", "\\le", ">", "\\ge"], TXT = { "<": "x <", "\\le": "x ≤", ">": "x >", "\\ge": "x ≥" }, flip = { "<": ">", ">": "<", "\\le": "\\ge", "\\ge": "\\le" };
     const s = R(-9, 9), sign = pick(SIGNS);
     let prompt, coef, steps;
@@ -882,7 +881,7 @@ const TOPICS = {
       explain: `${steps} Divide by ${coef}${coef < 0 ? ". Dividing by a <strong>negative</strong> number flips the inequality sign" : ""}: \\(x ${fs} ${s}\\).` };
   }},
 
-  "inequality-number-line": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Inequalities on a number line", gen() {
+  "inequality-number-line": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Inequalities on a number line", gen() {
     const k = R(-8, 8), sign = pick(["<", "\\le", ">", "\\ge"]), closed = sign === "\\le" || sign === "\\ge", right = sign === ">" || sign === "\\ge";
     const TXT = { "<": "x <", "\\le": "x ≤", ">": "x >", "\\ge": "x ≥" };
     if (Math.random() < 0.5) {
@@ -897,13 +896,13 @@ const TOPICS = {
       explain: `${closed ? "≤ and ≥ include the endpoint, so use a closed circle." : "< and > don't include the endpoint, so use an open circle."} ${right ? "Greater than: shade to the right." : "Less than: shade to the left."}${numberLineSVG(k, closed, right)}` };
   }},
 
-  /* ---------- Unit 4: Graphing ---------- */
+  /* ---------- Unit 3: Graphing Linear Equations (and Unit 5: Graphing Linear Inequalities) ---------- */
 
-  "slope-two-points": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Slope from two points", gen() {
+  "slope-two-points": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Slope from two points", gen() {
     return TOPICS.slope.gen();
   }},
 
-  "slope-intercept": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Slope and y-intercept", gen() {
+  "slope-intercept": { course: AA, exam: "applied", ch: 3, name: "Unit 3 · Slope and y-intercept", gen() {
     const kind = pick(["form", "standard", "graph", "graph", "points"]);
     if (kind === "form") {
       const m = pick([RNZ(-6, 6), RNZ(-6, 6), pick([1, -1, 2, -2, 3]) / pick([2, 3, 4])]), b = R(-9, 9);
@@ -926,7 +925,7 @@ const TOPICS = {
       explain: `The line crosses the y-axis at \\((0,\\ ${b})\\), so \\(b = ${b}\\). From there, rise ${rise} and run ${run} to reach another point on the grid: \\(m = \\dfrac{${rise}}{${run}} = ${tnum(m)}\\). Equation: \\(y = ${cf(m)}x${b ? " " + sgn(b) : ""}\\).` };
   }},
 
-  intercepts: { course: AA, exam: "applied", ch: 4, name: "Unit 4 · x- and y-intercepts", gen() {
+  intercepts: { course: AA, exam: "applied", ch: 3, name: "Unit 3 · x- and y-intercepts", gen() {
     let A, B, xi, yi; do { xi = RNZ(-8, 8); yi = RNZ(-8, 8); A = RNZ(-6, 6); } while ((A * xi) % yi !== 0);
     const C = A * xi; B = C / yi;
     return { prompt: `Find the x-intercept and the y-intercept of \\(${term(A, "x")} ${B < 0 ? "-" : "+"} ${term(Math.abs(B), "y")} = ${C}\\).`,
@@ -934,7 +933,7 @@ const TOPICS = {
       explain: `x-intercept: set \\(y = 0\\): \\(${term(A, "x")} = ${C}\\), so \\(x = ${xi}\\). y-intercept: set \\(x = 0\\): \\(${term(B, "y")} = ${C}\\), so \\(y = ${yi}\\). Plot \\((${xi}, 0)\\) and \\((0, ${yi})\\) and connect them to graph the line.` };
   }},
 
-  "graph-inequality": { course: AA, exam: "applied", ch: 4, name: "Unit 4 · Graphing linear inequalities", gen() {
+  "graph-inequality": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Graphing linear inequalities", gen() {
     const { m, b } = niceLine(), sign = pick(["<", "\\le", ">", "\\ge"]), solid = sign === "\\le" || sign === "\\ge", above = sign === ">" || sign === "\\ge";
     const eq = `y ${sign} ${cf(m)}x${b ? " " + sgn(b) : ""}`;
     if (Math.random() < 0.5) {
@@ -953,9 +952,9 @@ const TOPICS = {
       explain: `${solid ? "≤ or ≥ → solid line." : "< or > → dashed line."} ${above ? "y > or y ≥ → shade above." : "y < or y ≤ → shade below."} Test the point: \\(${ty} \\overset{?}{${sign}} ${tnum(m)}(${tx})${pm(b)} = ${tnum(val)}\\), which is ${ok ? "<strong>true</strong>, so it is a solution" : "<strong>false</strong>, so it is not a solution"}.${gridSVG([{ m, b, dashed: !solid, shade: above ? "above" : "below" }], [[tx, ty]])}` };
   }},
 
-  /* ---------- Unit 5: Systems of equations ---------- */
+  /* ---------- Unit 6: Systems of Equations ---------- */
 
-  "systems-graphing": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by graphing", gen() {
+  "systems-graphing": { course: AA, exam: "applied", ch: 6, name: "Unit 6 · Solving systems by graphing", gen() {
     let L1, L2, x, y; do { x = R(-5, 5); y = R(-5, 5); L1 = lineThrough(x, y); L2 = lineThrough(x, y); } while (Math.abs(L1.m - L2.m) < 1.5); // clearly different slopes, easy to read
     const e = (L) => `y = ${cf(L.m)}x${L.b ? " " + sgn(L.b) : ""}`;
     return { prompt: `Use the graph to solve the system \\(\\begin{cases} ${e(L1)} \\\\ ${e(L2)} \\end{cases}\\)${gridSVG([L1, { ...L2, color: "#2b6cb0" }])}`,
@@ -963,7 +962,7 @@ const TOPICS = {
       explain: `The solution is where the lines cross: \\((${x},\\ ${y})\\). Check in both equations: \\(${tnum(L1.m)}(${x})${pm(L1.b)} = ${y}\\) ✓ and \\(${tnum(L2.m)}(${x})${pm(L2.b)} = ${y}\\) ✓.` };
   }},
 
-  "systems-substitution": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by substitution", gen() {
+  "systems-substitution": { course: AA, exam: "applied", ch: 6, name: "Unit 6 · Solving systems by substitution", gen() {
     const x = R(-6, 6), y = R(-8, 8), m = RNZ(-4, 4), b = y - m * x;
     let a, c; do { a = RNZ(-5, 5); c = RNZ(-5, 5); } while (a + c * m === 0);
     const d = a * x + c * y;
@@ -973,7 +972,7 @@ const TOPICS = {
       explain: `Substitute \\(${poly([m, b])}\\) for \\(y\\) in the second equation: \\(${term(a, "x")} + ${par(c)}(${poly([m, b])}) = ${d}\\). Distribute and combine: \\(${poly([a + c * m, c * b])} = ${d}\\), so \\(${term(a + c * m, "x")} = ${d - c * b}\\) and \\(x = ${x}\\). Then \\(y = ${m}(${x})${pm(b)} = ${y}\\). Solution: \\((${x},\\ ${y})\\).` };
   }},
 
-  "systems-elimination": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Solving systems by elimination", gen() {
+  "systems-elimination": { course: AA, exam: "applied", ch: 6, name: "Unit 6 · Solving systems by elimination", gen() {
     const x = R(-6, 6), y = R(-6, 6), easy = Math.random() < 0.5;
     let a, b, c, d, k;
     if (easy) { do { a = RNZ(-5, 5); b = RNZ(-5, 5); c = RNZ(-5, 5); } while (a + c === 0); d = -b; k = 1; }
@@ -986,7 +985,7 @@ const TOPICS = {
       explain: `${k === 1 ? `The \\(y\\)-terms are opposites (${b}y and ${d}y), so add the equations` : `Multiply the first equation by ${k} so the \\(y\\)-terms are opposites (${k * b}y and ${d}y): \\(${eq(k * a, k * b, k * e1)}\\). Add the equations`}: \\(${term(sumX, "x")} = ${sumR}\\), so \\(x = ${x}\\). Substitute into the first equation: \\(${a}(${x}) + ${par(b)}y = ${e1}\\), so \\(${term(b, "y")} = ${e1 - a * x}\\) and \\(y = ${y}\\). Solution: \\((${x},\\ ${y})\\).` };
   }},
 
-  "systems-special": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · One, none, or infinitely many solutions", gen() {
+  "systems-special": { course: AA, exam: "applied", ch: 6, name: "Unit 6 · One, none, or infinitely many solutions", gen() {
     const OPT = ["One solution", "No solution", "Infinitely many solutions"], type = R(0, 2);
     const m = RNZ(-4, 4), b = R(-6, 6), e1 = `y = ${poly([m, b])}`;
     let e2, why;
@@ -997,7 +996,7 @@ const TOPICS = {
       fields: [{ label: "The system has", answer: OPT[type], type: "choice", options: OPT }], explain: why };
   }},
 
-  "systems-word": { course: AA, exam: "applied", ch: 5, name: "Unit 5 · Systems word problems", gen() {
+  "systems-word": { course: AA, exam: "applied", ch: 6, name: "Unit 6 · Systems word problems", gen() {
     if (Math.random() < 0.5) {
       const p = R(6, 15), q = R(2, p - 2), A = R(10, 60), S = R(10, 80), T = A + S, M = p * A + q * S;
       return { prompt: `A school play sold ${T} tickets. Adult tickets cost $${p} and student tickets cost $${q}. Ticket sales totaled $${M}. How many of each kind were sold?`,
