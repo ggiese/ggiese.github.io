@@ -163,6 +163,13 @@ function piText(n, d) {
 const piArg = (k) => (k === 1 ? "\\pi x" : `\\tfrac{\\pi}{${k}}x`);
 const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]];
 const S2 = "Advanced Algebra · Semester 2";
+const CU = "Calculus · Final Unit (6.1–7.3)";
+// v·π as TeX, e.g. 8/3 → \tfrac{8\pi}{3}
+function piC(v) {
+  let d = 1; while (d < 1000 && Math.abs(v * d - Math.round(v * d)) > 1e-9) d++;
+  const n = Math.round(v * d), a = Math.abs(n), s = n < 0 ? "-" : "", top = (a === 1 ? "" : a) + "\\pi";
+  return d === 1 ? s + top : `${s}\\tfrac{${top}}{${d}}`;
+}
 const pw1 = (base, e) => (e === 1 ? `${base}` : `${base}^{${e}}`);   // x^{1} → x
 
 /* Exams for Review Mix and Mock Test. A topic joins an exam with
@@ -1928,6 +1935,92 @@ const TOPICS = {
       fields: [{ label: `f'(${p}) =`, answer: ans }],
       explain: `\\(f'(x) = ${poly([2 * a, b])}\\), so \\(f'(${p}) = ${2 * a}(${p}) ${sgn(b)} = ${ans}\\).` };
   }},
+  /* =======================================================
+     Calculus — final unit: 6.1, 6.2, 7.1, 7.2, 7.3 (Larson)
+     Volumes are entered as the coefficient of π.
+     ======================================================= */
+  "slope-euler": { course: CU, name: "6.1 Slope fields & Euler's Method", gen() {
+    const forms = [["x + y", (x, y) => x + y], ["x - y", (x, y) => x - y], ["xy", (x, y) => x * y], ["2x + y", (x, y) => 2 * x + y], ["x^{2} - y", (x, y) => x * x - y], ["y - 2x", (x, y) => y - 2 * x]];
+    const [ft, f] = pick(forms);
+    if (Math.random() < 0.4) {
+      const x = R(-3, 3), y = R(-3, 3), m = f(x, y);
+      return { prompt: `A slope field is drawn for \\(\\dfrac{dy}{dx} = ${ft}\\). What is the slope of the segment drawn at \\((${x},\\ ${y})\\)?`,
+        fields: [{ label: "Slope =", answer: m }],
+        explain: `Substitute \\(x = ${x}\\) and \\(y = ${y}\\) into \\(${ft}\\): the slope is \\(${m}\\). ${m === 0 ? "The segment is horizontal." : m > 0 ? "The segment rises to the right." : "The segment falls to the right."}` };
+    }
+    const x0 = R(-1, 1), y0 = R(-2, 3), h = pick([0.5, 0.25, 1, 0.5]);
+    const m0 = f(x0, y0), y1 = y0 + h * m0, x1 = x0 + h, m1 = f(x1, y1), y2 = y1 + h * m1, x2 = x1 + h;
+    const d = (v) => String(Math.round(v * 1e6) / 1e6);
+    return { prompt: `Use Euler's Method with step size \\(h = ${h}\\) to approximate \\(y(${d(x2)})\\), given \\(\\dfrac{dy}{dx} = ${ft}\\) and \\(y(${x0}) = ${y0}\\). (Take two steps.)`,
+      fields: [{ label: `y(${d(x2)}) ≈`, answer: y2, tol: 0.0001 }],
+      explain: `Euler's Method: \\(y_{n+1} = y_n + h\\cdot f(x_n, y_n)\\).<br>Step 1: slope at \\((${x0},\\ ${y0})\\) is \\(${d(m0)}\\), so \\(y_1 = ${y0} + ${h}(${d(m0)}) = ${d(y1)}\\) at \\(x_1 = ${d(x1)}\\).<br>Step 2: slope at \\((${d(x1)},\\ ${d(y1)})\\) is \\(${d(m1)}\\), so \\(y_2 = ${d(y1)} + ${h}(${d(m1)}) = ${d(y2)}\\) at \\(x_2 = ${d(x2)}\\).` };
+  }},
+
+  "growth-decay": { course: CU, name: "6.2 Differential equations: growth & decay", gen() {
+    const kind = pick(["value", "rate", "double", "half"]);
+    if (kind === "value") {
+      const C = pick([50, 100, 200, 250, 500]), k = pick([0.02, 0.03, 0.05, 0.08, -0.04, -0.06, 0.1]), t = R(3, 20), y = C * Math.exp(k * t);
+      return { prompt: `\\(\\dfrac{dy}{dt} = ${k}y\\) and \\(y(0) = ${C}\\). Find \\(y(${t})\\). Round to the nearest hundredth.`,
+        fields: [{ label: `y(${t}) ≈`, answer: y, tol: 0.006 }],
+        explain: `The rate of change is proportional to \\(y\\), so \\(y = Ce^{kt}\\) with \\(C = y(0) = ${C}\\) and \\(k = ${k}\\). Then \\(y(${t}) = ${C}e^{${k}\\cdot ${t}} \\approx ${y.toFixed(2)}\\).` };
+    }
+    if (kind === "rate") {
+      const C = pick([20, 50, 100, 400]), t1 = R(2, 10), r = pick([1.5, 2, 3, 0.5, 0.8, 1.25]), y1 = C * r, k = Math.log(r) / t1;
+      return { prompt: `The rate of change of \\(y\\) is proportional to \\(y\\). When \\(t = 0\\), \\(y = ${C}\\), and when \\(t = ${t1}\\), \\(y = ${y1}\\). Find the constant \\(k\\). Round to the nearest thousandth.`,
+        fields: [{ label: "k ≈", answer: k, tol: 0.0006 }],
+        explain: `\\(y = Ce^{kt}\\) with \\(C = ${C}\\). Then \\(${y1} = ${C}e^{${t1}k}\\), so \\(e^{${t1}k} = ${r}\\) and \\(k = \\dfrac{\\ln ${r}}{${t1}} \\approx ${k.toFixed(3)}\\)${k < 0 ? " (negative: decay)" : " (positive: growth)"}.` };
+    }
+    if (kind === "double") {
+      const C = pick([10, 25, 100, 300]), t1 = R(2, 8), n = R(2, 4), y = C * 2 ** n;
+      return { prompt: `A population grows at a rate proportional to its size. It starts at ${C} and doubles in ${t1} years. What is the population after ${n * t1} years?`,
+        fields: [{ label: "Population =", answer: y }],
+        explain: `\\(y = Ce^{kt}\\), and doubling in ${t1} years means \\(e^{${t1}k} = 2\\). After \\(${n * t1} = ${n}\\cdot ${t1}\\) years, \\(y = ${C}\\left(e^{${t1}k}\\right)^{${n}} = ${C}\\cdot 2^{${n}} = ${y}\\).` };
+    }
+    const h = pick([5, 8, 10, 12, 20, 30]), A0 = pick([40, 100, 250]), t = R(2, 50), k = -Math.log(2) / h, A = A0 * Math.exp(k * t);
+    return { prompt: `A radioactive substance decays at a rate proportional to the amount present, with a half-life of ${h} years. Starting with ${A0} grams, how much remains after ${t} years? Round to the nearest tenth.`,
+      fields: [{ label: "Amount (g) ≈", answer: A, tol: 0.051 }],
+      explain: `\\(y = Ce^{kt}\\). Half-life: \\(\\tfrac{1}{2} = e^{${h}k}\\), so \\(k = \\dfrac{\\ln(1/2)}{${h}} \\approx ${k.toFixed(4)}\\). Then \\(y(${t}) = ${A0}e^{${k.toFixed(4)}\\cdot ${t}} \\approx ${A.toFixed(1)}\\) g.` };
+  }},
+
+  "area-between": { course: CU, name: "7.1 Area between two curves", gen() {
+    let a, b; do { a = R(-4, 3); b = R(-3, 4); } while (b - a < 1);
+    const p = R(-4, 4), q = R(-5, 5), m = p + a + b, c = q - a * b;          // f(x) = mx + c (top), g(x) = x² + px + q (bottom)
+    const area = (b - a) ** 3 / 6, F = (x) => -(x ** 3) / 3 + ((a + b) * x * x) / 2 - a * b * x;
+    return { prompt: `Find where \\(f(x) = ${poly([m, c])}\\) and \\(g(x) = ${poly([1, p, q])}\\) intersect, and the area of the region between them.`,
+      fields: [{ label: "x =", answer: a, group: "x" }, { label: "x =", answer: b, group: "x" }, { label: "Area =", answer: area }],
+      explain: `Set \\(f(x) = g(x)\\): \\(${poly([1, p, q])} = ${poly([m, c])}\\), so \\(${poly([1, -(a + b), a * b])} = 0\\) and \\((${xm(a)})(${xm(b)}) = 0\\): \\(x = ${a}\\) and \\(x = ${b}\\). Between them the line is on top, so \\(f(x) - g(x) = ${poly([-1, a + b, -a * b])}\\).<br>\\(\\displaystyle A = \\int_{${a}}^{${b}} \\left(${poly([-1, a + b, -a * b])}\\right)dx = \\left[-\\tfrac{x^{3}}{3}${(a + b) === 0 ? "" : ` ${a + b > 0 ? "+" : "-"} \\tfrac{${Math.abs(a + b) === 1 ? "" : Math.abs(a + b)}x^{2}}{2}`}${a * b === 0 ? "" : ` ${-a * b > 0 ? "+" : "-"} ${Math.abs(a * b) === 1 ? "" : Math.abs(a * b)}x`}\\right]_{${a}}^{${b}} = ${tnum(F(b))} - ${par(tnum(F(a)))} = ${tnum(area)}\\).` };
+  }},
+
+  "disk-washer": { course: CU, name: "7.2 Volume: disk & washer method", gen() {
+    const note = "Enter the coefficient of \\(\\pi\\) (for example, 8/3 for \\(\\tfrac{8\\pi}{3}\\)).";
+    if (Math.random() < 0.55) {
+      const opts = [["x", (b) => b ** 3 / 3, "x^{2}", "\\tfrac{x^{3}}{3}"], ["\\sqrt{x}", (b) => b ** 2 / 2, "x", "\\tfrac{x^{2}}{2}"], ["x^{2}", (b) => b ** 5 / 5, "x^{4}", "\\tfrac{x^{5}}{5}"],
+        ["2x", (b) => (4 * b ** 3) / 3, "4x^{2}", "\\tfrac{4x^{3}}{3}"], ["3", (b) => 9 * b, "9", "9x"]];
+      const [ft, V, sq, anti] = pick(opts), b = R(1, 4), v = V(b);
+      return { prompt: `The region bounded by \\(y = ${ft}\\), the \\(x\\)-axis, \\(x = 0\\) and \\(x = ${b}\\) is revolved about the \\(x\\)-axis. Find the volume. ${note}`,
+        fields: [{ label: "Volume = (coefficient) · π:", answer: v }],
+        explain: `Disk method: \\(\\displaystyle V = \\pi\\int_{0}^{${b}} [R(x)]^{2}\\,dx\\) with \\(R(x) = ${ft}\\). \\(\\displaystyle V = \\pi\\int_{0}^{${b}} ${sq}\\,dx = \\pi\\left[${anti}\\right]_{0}^{${b}} = ${piC(v)}\\).` };
+    }
+    const k = pick([1, 2, 3]), v = (2 * k ** 5) / 15, line = k === 1 ? "x" : `${k}x`;
+    return { prompt: `The region between \\(y = ${line}\\) and \\(y = x^{2}\\) (from \\(x = 0\\) to \\(x = ${k}\\)) is revolved about the \\(x\\)-axis. Find the volume. ${note}`,
+      fields: [{ label: "Volume = (coefficient) · π:", answer: v }],
+      explain: `The curves meet at \\(x = 0\\) and \\(x = ${k}\\). On that interval \\(y = ${line}\\) is on top, so it is the outer radius \\(R\\) and \\(y = x^{2}\\) is the inner radius \\(r\\). Washer method: \\(\\displaystyle V = \\pi\\int_{0}^{${k}} \\left(R^{2} - r^{2}\\right)dx = \\pi\\int_{0}^{${k}} \\left(${k === 1 ? "" : k * k}x^{2} - x^{4}\\right)dx = \\pi\\left[${k === 1 ? "\\tfrac{x^{3}}{3}" : `\\tfrac{${k * k}x^{3}}{3}`} - \\tfrac{x^{5}}{5}\\right]_{0}^{${k}} = ${piC(v)}\\).` };
+  }},
+
+  "shell-method": { course: CU, name: "7.3 Volume: shell method", gen() {
+    const note = "Enter the coefficient of \\(\\pi\\) (for example, 8/3 for \\(\\tfrac{8\\pi}{3}\\)).";
+    const kind = pick(["x2", "x", "tri", "between", "sqrt"]);
+    let region, h, integrand, anti, v, b;
+    if (kind === "x2") { b = R(1, 3); region = `\\(y = x^{2}\\), the \\(x\\)-axis and \\(x = ${b}\\)`; h = "x^{2}"; integrand = "x^{3}"; anti = "\\tfrac{x^{4}}{4}"; v = 2 * b ** 4 / 4; }
+    else if (kind === "x") { b = R(1, 4); region = `\\(y = x\\), the \\(x\\)-axis and \\(x = ${b}\\)`; h = "x"; integrand = "x^{2}"; anti = "\\tfrac{x^{3}}{3}"; v = 2 * b ** 3 / 3; }
+    else if (kind === "tri") { b = R(2, 5); region = `\\(y = ${b} - x\\) and the coordinate axes`; h = `${b} - x`; integrand = `${b}x - x^{2}`; anti = `\\tfrac{${b}x^{2}}{2} - \\tfrac{x^{3}}{3}`; v = 2 * (b ** 3 / 2 - b ** 3 / 3); }
+    else if (kind === "between") { b = pick([1, 2, 3]); const ln = b === 1 ? "x" : `${b}x`; region = `\\(y = ${ln}\\) and \\(y = x^{2}\\)`; h = `${ln} - x^{2}`; integrand = `${b === 1 ? "" : b}x^{2} - x^{3}`; anti = `${b === 1 ? "\\tfrac{x^{3}}{3}" : `\\tfrac{${b}x^{3}}{3}`} - \\tfrac{x^{4}}{4}`; v = 2 * (b ** 4 / 3 - b ** 4 / 4); }
+    else { const s = pick([1, 2]); b = s * s; region = `\\(y = \\sqrt{x}\\), the \\(x\\)-axis and \\(x = ${b}\\)`; h = "\\sqrt{x}"; integrand = "x^{3/2}"; anti = "\\tfrac{2}{5}x^{5/2}"; v = (4 * s ** 5) / 5; }
+    return { prompt: `The region bounded by ${region} is revolved about the \\(y\\)-axis. Use the shell method to find the volume. ${note}`,
+      fields: [{ label: "Volume = (coefficient) · π:", answer: v }],
+      explain: `Shell method: \\(\\displaystyle V = 2\\pi\\int_{a}^{b} p(x)\\,h(x)\\,dx\\), with radius \\(p(x) = x\\) and height \\(h(x) = ${h}\\) on \\([0, ${b}]\\). \\(\\displaystyle V = 2\\pi\\int_{0}^{${b}} \\left(${integrand}\\right)dx = 2\\pi\\left[${anti}\\right]_{0}^{${b}} = ${piC(v)}\\).` };
+  }},
+
   "definite-integral": { course: "Calculus (other topics)", name: "Definite integrals of linear functions", gen() {
     const m = RNZ(-6, 6), q = R(-8, 8), a = R(-3, 2), b = a + R(1, 4);
     const F = (x) => (m * x * x) / 2 + q * x, ans = F(b) - F(a);
