@@ -66,3 +66,7 @@ Math formulas use KaTeX loaded from cdn.jsdelivr.net, and fonts come from Google
 ## Syllabi
 
 Each class has a syllabus page (`classes/syllabus-*.html`) with a **Download PDF** button. The PDFs in `assets/files/syllabi/` are copies of those pages with ¾-inch margins built in. When you change a syllabus page, make a new PDF too (or ask Claude to), so the two match.
+
+## Reference sheets
+
+Each class has a reference sheet (`classes/reference-*.html`) with a **Download PDF** button. The PDFs in `assets/files/reference/` are copies of those pages. When you change a reference sheet, make a new PDF too (or ask Claude to), so the two match.
