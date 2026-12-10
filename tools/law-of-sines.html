@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Law of Sines Explorer · Mr. Giese's Classroom</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .ls { display: grid; grid-template-columns: minmax(0, 1fr) 410px; }
+    .ls-draw { padding: 18px; border-right: 1px solid var(--line); position: relative; }
+    .ls-draw svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    .ls-side { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .law { font-size: 1.15rem; text-align: center; background: var(--green-100); border-radius: 8px; padding: 10px; }
+    .slider { display: grid; grid-template-columns: 26px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 6px; }
+    .slider b { font-family: var(--font-head); font-style: italic; font-size: 1.2rem; color: #8a6400; }
+    .slider output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--green-700); }
+    .result { border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 1.05rem; }
+    .result.r0 { background: #fdecea; color: #8a1c12; }
+    .result.r1 { background: var(--green-100); color: var(--green-800, #0b4428); }
+    .result.r2 { background: #e8f0fb; color: #1d4f91; }
+    .result small { display: block; font-weight: 400; font-size: .9rem; margin-top: 2px; }
+    .steps { margin: 0; padding-left: 20px; font-size: .95rem; }
+    .steps li { margin-bottom: 8px; line-height: 1.5; }
+    .cases { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .cases th, .cases td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+    .cases th { background: var(--green-100); }
+    .cases tr.on td { background: #fff4d6; font-weight: 700; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 10px; }
+    .legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .presets button { font-size: .85rem; }
+    .cover { position: absolute; inset: 18px; display: flex; align-items: center; justify-content: center; text-align: center; background: rgba(255,255,255,.94); border-radius: 6px; font-size: 1.1rem; padding: 20px; }
+    .choice { display: flex; gap: 8px; }
+    .choice .btn { flex: 1; }
+    .which { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 6px; }
+    .which td, .which th { border: 1px solid var(--line); padding: 4px 8px; }
+    .which th { background: var(--green-100); text-align: left; }
+    svg text { font-family: "Source Sans 3", sans-serif; }
+    @media (max-width: 900px) { .ls { grid-template-columns: 1fr; } .ls-draw { border-right: 0; border-bottom: 1px solid var(--line); } }
+  </style>
+</head>
+<body data-root="../" data-page="tools">
+<div id="site-header"></div>
+
+<section class="page-banner">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Study Tools</a> › Law of Sines Explorer</div>
+    <h1>Law of Sines Explorer</h1>
+    <p>Two angles and a side (AAS or ASA) always give exactly one triangle. Two sides and an angle opposite one of them (SSA) can give no triangle, one, or two. Move the sliders to see why.</p>
+  </div>
+</section>
+
+<main id="main">
+  <div class="container">
+    <div class="tool-shell">
+      <div class="tool-toolbar">
+        <span style="font-weight:700">Given:</span>
+        <div class="seg" role="group" aria-label="Type of exercise">
+          <button data-mode="AAS" aria-pressed="false">AAS</button>
+          <button data-mode="ASA" aria-pressed="false">ASA</button>
+          <button data-mode="SSA" aria-pressed="true">SSA (ambiguous case)</button>
+        </div>
+        <span style="flex:1"></span>
+        <div class="seg" role="group" aria-label="Mode" id="modeSeg">
+          <button id="mExplore" aria-pressed="true">Explore</button>
+          <button id="mQuiz" aria-pressed="false">How many triangles?</button>
+        </div>
+      </div>
+      <div class="ls">
+        <div class="ls-draw">
+          <svg id="sv" viewBox="0 0 640 440" role="img" aria-label="Triangle diagram"></svg>
+          <div class="cover" id="cover" hidden><div><strong>Decide first:</strong> how many triangles can be made from these parts?<br><span style="color:var(--muted);font-size:.95rem">Answer on the right to see the drawing.</span></div></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="ls-side">
+          <div class="law">\(\dfrac{\sin A}{a} = \dfrac{\sin B}{b} = \dfrac{\sin C}{c}\)</div>
+          <p id="caseText" style="margin:0;font-size:.95rem"></p>
+          <div id="sliders"></div>
+          <div id="presetBox">
+            <div style="font-size:.85rem;color:var(--muted);margin-bottom:4px">Show me an example of:</div>
+            <div class="presets">
+              <button class="btn btn-outline btn-sm" data-preset="0">No triangle</button>
+              <button class="btn btn-outline btn-sm" data-preset="r">One right triangle</button>
+              <button class="btn btn-outline btn-sm" data-preset="1">One triangle</button>
+              <button class="btn btn-outline btn-sm" data-preset="2">Two triangles</button>
+            </div>
+          </div>
+          <div id="quizBox" hidden>
+            <div class="choice">
+              <button class="btn btn-primary btn-sm" data-ans="0">0</button>
+              <button class="btn btn-primary btn-sm" data-ans="1">1</button>
+              <button class="btn btn-primary btn-sm" data-ans="2">2</button>
+            </div>
+            <div id="qfb" style="margin-top:8px"></div>
+            <p style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 0">
+              <span style="font-size:.9rem;color:var(--muted)">Score: <strong id="qScore">0</strong> / <strong id="qTotal">0</strong></span>
+              <button class="btn btn-gold btn-sm" id="qNew">New problem</button>
+            </p>
+          </div>
+          <div id="solved">
+            <div class="result" id="result"></div>
+            <h3 style="margin:12px 0 6px">Solve it</h3>
+            <ol class="steps" id="steps"></ol>
+            <div id="caseTable"></div>
+          </div>
+          <details>
+            <summary style="cursor:pointer;font-weight:700">Which law do I use?</summary>
+            <table class="which">
+              <tr><th>Given</th><th>Use</th><th>Triangles</th></tr>
+              <tr><td>AAS — two angles, a side not between them</td><td>Law of Sines</td><td>exactly 1</td></tr>
+              <tr><td>ASA — two angles, the side between them</td><td>Law of Sines</td><td>exactly 1</td></tr>
+              <tr><td>SSA — two sides, an angle not between them</td><td>Law of Sines</td><td>0, 1 or 2</td></tr>
+              <tr><td>SAS — two sides, the angle between them</td><td>Law of Cosines</td><td>exactly 1</td></tr>
+              <tr><td>SSS — three sides</td><td>Law of Cosines</td><td>0 or 1</td></tr>
+            </table>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const math = (el) => { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "\\(", right: "\\)", display: false }], throwOnError: false }); };
+const RAD = Math.PI / 180, sin = (d) => Math.sin(d * RAD), cos = (d) => Math.cos(d * RAD), asin = (x) => Math.asin(x) / RAD;
+const fA = (x) => `${(Math.round(x * 10) / 10)}^\\circ`, fS = (x) => (Math.round(x * 100) / 100).toString(), f3 = (x) => x.toFixed(3);
+const GOLD = "#c08a00", GREEN = "#0f5a34", BLUE = "#2b6cb0", GREY = "#9aa8a0";
+
+const MODES = {
+  AAS: { text: "<strong>AAS:</strong> you know angles \\(A\\) and \\(B\\) and side \\(a\\), which is opposite \\(A\\) (not between the angles).",
+         sl: { A: [10, 160, 1, 40, "°"], B: [10, 160, 1, 65, "°"], a: [1, 10, 0.1, 6, ""] } },
+  ASA: { text: "<strong>ASA:</strong> you know angles \\(A\\) and \\(B\\) and side \\(c\\), the side <em>between</em> them.",
+         sl: { A: [10, 160, 1, 50, "°"], B: [10, 160, 1, 60, "°"], c: [1, 10, 0.1, 7, ""] } },
+  SSA: { text: "<strong>SSA:</strong> you know angle \\(A\\), the side \\(a\\) opposite it, and another side \\(b\\). Side \\(a\\) swings from \\(C\\) like a hinge — where can it land on the bottom ray?",
+         sl: { A: [5, 170, 1, 35, "°"], b: [1, 10, 0.1, 8, ""], a: [0.5, 12, 0.1, 6, ""] } },
+};
+const PRESETS = { "0": { A: 35, b: 8, a: 3.5 }, r: { A: 30, b: 8, a: 4 }, "1": { A: 35, b: 6, a: 8 }, "2": { A: 35, b: 8, a: 6 } };
+const params = new URLSearchParams(location.search);
+let mode = MODES[(params.get("case") || "").toUpperCase()] ? params.get("case").toUpperCase() : "SSA";
+let vals = {}, quiz = false, hidden = false, score = 0, total = 0, quizAnswer = null;
+
+function buildSliders() {
+  const box = $("sliders"); box.innerHTML = "";
+  for (const [k, [mn, mx, st, def, u]] of Object.entries(MODES[mode].sl)) {
+    if (!(k in vals)) vals[k] = def;
+    const row = document.createElement("div"); row.className = "slider";
+    row.innerHTML = `<b>${k}</b><input type="range" min="${mn}" max="${mx}" step="${st}" value="${vals[k]}" aria-label="${k}"><output>${vals[k]}${u}</output>`;
+    const inp = row.querySelector("input"), out = row.querySelector("output");
+    inp.addEventListener("input", () => { vals[k] = +inp.value; out.textContent = vals[k] + u; update(); });
+    box.appendChild(row);
+  }
+}
+function setVals(v) { vals = { ...v }; buildSliders(); update(); }
+
+/* ---------- solving ---------- */
+function solve() {
+  const v = vals;
+  if (mode !== "SSA") {
+    const { A, B } = v, C = 180 - A - B;
+    if (C <= 0.5) return { tris: [], why: "The two angles add to 180° or more, so there is no room for a third angle." };
+    let a, b, c;
+    if (mode === "AAS") { a = v.a; b = a * sin(B) / sin(A); c = a * sin(C) / sin(A); }
+    else { c = v.c; a = c * sin(A) / sin(C); b = c * sin(B) / sin(C); }
+    return { tris: [{ A, B, C, a, b, c }] };
+  }
+  const { A, a, b } = v, h = b * sin(A), s = b * sin(A) / a;
+  let cands = [];
+  if (Math.abs(s - 1) < 0.002) cands = [90];
+  else if (s < 1) { const B1 = asin(s); cands = [B1, 180 - B1]; }
+  const tris = cands.filter((B) => A + B < 180 - 1e-6).map((B) => { const C = 180 - A - B; return { A, B, C, a, b, c: a * sin(C) / sin(A) }; });
+  let row;
+  if (A < 90) row = Math.abs(a - h) < 0.002 * a ? 1 : a < h ? 0 : a < b ? 2 : 3;
+  else row = a <= b ? 4 : 5;
+  return { tris, h, s, cands, row };
+}
+
+/* ---------- drawing ---------- */
+let W = 640, H = 440;
+const PAD = 46;
+function draw(sol) {
+  const sv = $("sv"), { tris } = sol, pts = [];
+  const narrow = sv.clientWidth > 0 && sv.clientWidth < 560;
+  W = narrow ? 400 : 640; H = narrow ? 330 : 440; sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const A = [0, 0];
+  let Cpt, rayEnd = null;
+  if (mode === "SSA") {
+    Cpt = [vals.b * cos(vals.A), vals.b * sin(vals.A)];
+    const reach = Math.max(Cpt[0] + vals.a, vals.b, 1) * 1.08;
+    rayEnd = [reach, 0];
+    pts.push(A, Cpt, rayEnd, [Cpt[0], 0]);
+    if (!sol.tris.length) pts.push([Cpt[0], Cpt[1] - vals.a]);
+  } else if (tris.length) {
+    const t = tris[0]; Cpt = [t.b * cos(t.A), t.b * sin(t.A)]; pts.push(A, Cpt, [t.c, 0]);
+  } else { sv.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="18" fill="#8a1c12">No triangle: A + B must be less than 180°</text>`; $("legend").innerHTML = ""; return; }
+  tris.forEach((t) => pts.push([t.c, 0]));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((W - 2 * PAD) / Math.max(x1 - x0, 1e-6), (H - 2 * PAD) / Math.max(y1 - y0, 1e-6));
+  const ox = (W - (x1 - x0) * k) / 2 - x0 * k, oy = (H + (y1 - y0) * k) / 2 + y0 * k;
+  const P = (p) => [ox + p[0] * k, oy - p[1] * k];
+  let g = "";
+  const line = (p, q, col, w = 3, dash = "") => { const [a1, b1] = P(p), [a2, b2] = P(q); g += `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linecap="round"/>`; };
+  const label = (p, txt, col, size = 17, dx = 0, dy = 0, weight = 700) => { const [x, y] = P(p); g += `<text x="${x + dx}" y="${y + dy}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" fill="${col}">${txt}</text>`; };
+  const angleMark = (V, Pp, Q, col, txt, right = false) => {
+    const [vx, vy] = P(V), [px, py] = P(Pp), [qx, qy] = P(Q);
+    const u1 = norm([px - vx, py - vy]), u2 = norm([qx - vx, qy - vy]), r = 26;
+    if (right) { const a = [vx + u1[0] * 14, vy + u1[1] * 14], b = [vx + u2[0] * 14, vy + u2[1] * 14], c = [a[0] + u2[0] * 14, a[1] + u2[1] * 14]; g += `<path d="M${a} L${c} L${b}" fill="none" stroke="${col}" stroke-width="2"/>`; }
+    else { const cross = u1[0] * u2[1] - u1[1] * u2[0]; g += `<path d="M${vx + u1[0] * r},${vy + u1[1] * r} A${r},${r} 0 0 ${cross > 0 ? 1 : 0} ${vx + u2[0] * r},${vy + u2[1] * r}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
+    const bis = norm([u1[0] + u2[0], u1[1] + u2[1]]);
+    g += `<text x="${vx + bis[0] * 48}" y="${vy + bis[1] * 48}" text-anchor="middle" dominant-baseline="middle" font-size="13.5" font-weight="700" fill="${col}">${txt}</text>`;
+  };
+  const sideLabel = (p, q, txt, col, away) => { // place the label off the side, away from point `away`
+    const [a1, b1] = P(p), [a2, b2] = P(q), m = [(a1 + a2) / 2, (b1 + b2) / 2], [wx, wy] = P(away);
+    let n = norm([-(b2 - b1), a2 - a1]); if ((wx - m[0]) * n[0] + (wy - m[1]) * n[1] > 0) n = [-n[0], -n[1]];
+    const off = 10 + (txt.length * 7.6 / 2) * Math.abs(n[0]) + 9 * Math.abs(n[1]);
+    g += `<text x="${m[0] + n[0] * off}" y="${m[1] + n[1] * off}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" font-style="italic" fill="${col}">${txt}</text>`;
+  };
+  const given = (name) => name in vals;
+  const col = (name, base) => (given(name) ? GOLD : base);
+  const leg = [];
+
+  if (mode === "SSA") {
+    const h = sol.h, foot = [Cpt[0], 0];
+    // fills
+    tris.forEach((t, i) => { const B = P([t.c, 0]), a0 = P(A), c0 = P(Cpt); g += `<polygon points="${a0} ${B} ${c0}" fill="${i ? "rgba(43,108,176,.10)" : "rgba(15,90,52,.10)"}"/>`; });
+    // swing circle for side a
+    const [cx, cy] = P(Cpt); g += `<circle cx="${cx}" cy="${cy}" r="${vals.a * k}" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="6 5" opacity=".7"/>`;
+    // base ray
+    line(A, rayEnd, GREY, 2); { const [ex, ey] = P(rayEnd); g += `<path d="M${ex - 10},${ey - 6} L${ex},${ey} L${ex - 10},${ey + 6}" fill="none" stroke="${GREY}" stroke-width="2"/>`; }
+    // height
+    const isRight = sol.row === 1;
+    if (vals.A < 90 && !isRight) { line(Cpt, foot, "#7a6aa8", 1.8, "4 4"); sideLabel(Cpt, foot, "h", "#7a6aa8", A); }
+    // triangles' sides
+    tris.forEach((t, i) => { const Bp = [t.c, 0], c2 = i ? BLUE : GREEN; line(A, Bp, c2, i ? 3 : 4); line(Cpt, Bp, GOLD, 3.5); });
+    line(A, Cpt, GOLD, 4);
+    if (!tris.length) { // show side a hanging short
+      const dir = vals.A < 90 ? [0, -1] : norm([1, -0.4]); line(Cpt, [Cpt[0] + dir[0] * vals.a, Cpt[1] + dir[1] * vals.a], GOLD, 3.5, "8 5");
+    }
+    // labels
+    label(A, "A", "#222", 18, -14, 12); label(Cpt, "C", "#222", 18, 0, -16);
+    angleMark(A, rayEnd, Cpt, GOLD, fA(vals.A).replace("^\\circ", "°"));
+    sideLabel(A, Cpt, `b = ${vals.b}`, GOLD, rayEnd);
+    tris.forEach((t, i) => {
+      const Bp = [t.c, 0], c2 = i ? BLUE : GREEN, sub = tris.length > 1 ? (i ? "₂" : "₁") : "";
+      label(Bp, "B" + sub, c2, 18, 0, 20);
+      angleMark(Bp, Cpt, A, c2, (Math.round(t.B * 10) / 10) + "°", Math.abs(t.B - 90) < 0.3);
+      sideLabel(Cpt, Bp, isRight ? `a = h = ${vals.a}` : `a = ${vals.a}`, GOLD, A);
+      const [bx, by] = P(Bp), [ax2] = P(A); g += `<text x="${(ax2 + bx) / 2}" y="${by + (i ? 40 : 22)}" text-anchor="middle" font-size="14" font-style="italic" font-weight="700" fill="${c2}">c${sub} ≈ ${fS(t.c)}</text>`;
+    });
+    leg.push(`<span><i style="border-color:${GOLD}"></i>Given</span>`, `<span><i style="border-color:${GOLD};border-top-style:dashed"></i>Where side a can reach</span>`);
+    if (vals.A < 90) leg.push(`<span><i style="border-color:#7a6aa8;border-top-style:dashed"></i>Height \\(h = b\\sin A\\)</span>`);
+    if (tris.length) leg.push(`<span><i style="border-color:${GREEN}"></i>Triangle${tris.length > 1 ? " 1" : ""}</span>`);
+    if (tris.length > 1) leg.push(`<span><i style="border-color:${BLUE}"></i>Triangle 2</span>`);
+  } else {
+    const t = tris[0], Bp = [t.c, 0];
+    g += `<polygon points="${P(A)} ${P(Bp)} ${P(Cpt)}" fill="rgba(15,90,52,.08)"/>`;
+    line(A, Bp, col("c", GREEN), given("c") ? 4.5 : 3); line(Bp, Cpt, col("a", GREEN), given("a") ? 4.5 : 3); line(A, Cpt, col("b", GREEN), 3);
+    label(A, "A", "#222", 18, -14, 12); label(Bp, "B", "#222", 18, 14, 12); label(Cpt, "C", "#222", 18, 0, -16);
+    angleMark(A, Bp, Cpt, GOLD, (Math.round(t.A * 10) / 10) + "°"); angleMark(Bp, Cpt, A, GOLD, (Math.round(t.B * 10) / 10) + "°");
+    angleMark(Cpt, A, Bp, GREEN, (Math.round(t.C * 10) / 10) + "°");
+    sideLabel(Bp, Cpt, `a${given("a") ? " = " : " ≈ "}${fS(t.a)}`, col("a", GREEN), A);
+    sideLabel(A, Cpt, `b ≈ ${fS(t.b)}`, GREEN, Bp);
+    sideLabel(A, Bp, `c${given("c") ? " = " : " ≈ "}${fS(t.c)}`, col("c", GREEN), Cpt);
+    leg.push(`<span><i style="border-color:${GOLD}"></i>Given</span>`, `<span><i style="border-color:${GREEN}"></i>Found with the Law of Sines</span>`);
+  }
+  sv.innerHTML = g;
+  $("legend").innerHTML = leg.join(""); math($("legend"));
+}
+function norm(v) { const L = Math.hypot(v[0], v[1]) || 1; return [v[0] / L, v[1] / L]; }
+
+/* ---------- explanation ---------- */
+function explain(sol) {
+  const { tris } = sol, steps = [], v = vals;
+  const n = tris.length;
+  const res = $("result");
+  res.className = "result r" + Math.min(n, 2);
+  if (mode !== "SSA") {
+    res.innerHTML = n ? "Exactly one triangle<small>Two angles and a side always fix one triangle.</small>" : "No triangle<small>" + sol.why + "</small>";
+    if (n) {
+      const t = tris[0];
+      steps.push(`Third angle: \\(C = 180^\\circ - ${fA(t.A)} - ${fA(t.B)} = ${fA(t.C)}\\)`);
+      if (mode === "AAS") {
+        steps.push(`\\(\\dfrac{b}{\\sin B} = \\dfrac{a}{\\sin A}\\), so \\(b = \\dfrac{a\\sin B}{\\sin A} = \\dfrac{${v.a}\\sin ${fA(t.B)}}{\\sin ${fA(t.A)}} \\approx ${fS(t.b)}\\)`);
+        steps.push(`\\(c = \\dfrac{a\\sin C}{\\sin A} = \\dfrac{${v.a}\\sin ${fA(t.C)}}{\\sin ${fA(t.A)}} \\approx ${fS(t.c)}\\)`);
+      } else {
+        steps.push(`Side \\(c\\) is opposite \\(C\\), so use \\(\\dfrac{c}{\\sin C}\\): \\(a = \\dfrac{c\\sin A}{\\sin C} = \\dfrac{${v.c}\\sin ${fA(t.A)}}{\\sin ${fA(t.C)}} \\approx ${fS(t.a)}\\)`);
+        steps.push(`\\(b = \\dfrac{c\\sin B}{\\sin C} = \\dfrac{${v.c}\\sin ${fA(t.B)}}{\\sin ${fA(t.C)}} \\approx ${fS(t.b)}\\)`);
+      }
+    } else steps.push("Change the angles so that \\(A + B < 180^\\circ\\).");
+    $("caseTable").innerHTML = "";
+  } else {
+    const msg = ["No triangle", "One triangle", "Two triangles"][Math.min(n, 2)];
+    const sub = { 0: "Side \\(a\\) is too short to reach the bottom ray.", 1: "Side \\(a\\) is exactly the height, so it meets the ray at a right angle.", 2: "Side \\(a\\) can swing to two places on the ray — the ambiguous case.", 3: "Side \\(a\\) is at least as long as \\(b\\), so it lands on only one side of \\(A\\).", 4: "\\(A\\) is right or obtuse, so \\(a\\) must be the longest side — but \\(a \\le b\\).", 5: "\\(A\\) is right or obtuse and \\(a > b\\), so there is one triangle." }[sol.row];
+    res.innerHTML = `${msg}<small>${sub}</small>`;
+    if (v.A < 90) steps.push(`Height: \\(h = b\\sin A = ${v.b}\\sin ${fA(v.A)} \\approx ${fS(sol.h)}\\). Compare \\(a = ${v.a}\\) with \\(h\\) and \\(b\\) (table below).`);
+    steps.push(`\\(\\dfrac{\\sin B}{b} = \\dfrac{\\sin A}{a}\\), so \\(\\sin B = \\dfrac{b\\sin A}{a} = \\dfrac{${v.b}\\sin ${fA(v.A)}}{${v.a}} \\approx ${f3(sol.s)}\\)`);
+    if (!sol.cands.length) steps.push(`\\(\\sin B\\) can't be greater than 1, so <strong>no triangle</strong> is possible.`);
+    else if (sol.cands.length === 1) steps.push(`\\(\\sin B = 1\\), so \\(B = 90^\\circ\\): one right triangle.`);
+    else {
+      const [B1, B2] = sol.cands;
+      steps.push(`Two angles have this sine: \\(B_1 = \\sin^{-1}(${f3(sol.s)}) \\approx ${fA(B1)}\\) and \\(B_2 = 180^\\circ - ${fA(B1)} \\approx ${fA(B2)}\\).`);
+      const ok1 = v.A + B1 < 180 - 1e-6, ok2 = v.A + B2 < 180 - 1e-6;
+      steps.push(`Check each with \\(A = ${fA(v.A)}\\): \\(A + B_1 \\approx ${fA(v.A + B1)}\\) ${ok1 ? "✓" : "✗ (too big)"}; \\(A + B_2 \\approx ${fA(v.A + B2)}\\) ${ok2 ? "✓" : "✗ (180° or more, so no triangle)"}.`);
+    }
+    tris.forEach((t, i) => {
+      const s = n > 1 ? `_${i + 1}` : "";
+      steps.push(`${n > 1 ? `Triangle ${i + 1}: ` : ""}\\(B${s} \\approx ${fA(t.B)}\\), \\(C${s} = 180^\\circ - ${fA(t.A)} - ${fA(t.B)} \\approx ${fA(t.C)}\\), \\(c${s} = \\dfrac{a\\sin C${s}}{\\sin A} \\approx ${fS(t.c)}\\)`);
+    });
+    const rows = [["A acute", "\\(a < h\\)", "none"], ["A acute", "\\(a = h\\)", "one (right)"], ["A acute", "\\(h < a < b\\)", "two"], ["A acute", "\\(a \\ge b\\)", "one"], ["A right/obtuse", "\\(a \\le b\\)", "none"], ["A right/obtuse", "\\(a > b\\)", "one"]];
+    $("caseTable").innerHTML = `<table class="cases"><tr><th>Angle</th><th>Compare</th><th>Triangles</th></tr>${rows.map((r, i) => `<tr class="${i === sol.row ? "on" : ""}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table><p style="font-size:.82rem;color:var(--muted);margin:4px 0 0">\\(h = b\\sin A\\) is the distance from \\(C\\) down to the bottom ray.</p>`;
+  }
+  $("steps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
+  math($("solved"));
+}
+
+function update() {
+  const sol = solve();
+  draw(sol);
+  explain(sol);
+  $("cover").hidden = !hidden; $("solved").hidden = hidden;
+  $("sliders").style.pointerEvents = hidden ? "none" : ""; $("sliders").style.opacity = hidden ? ".55" : "";
+  return sol;
+}
+function setMode(m) {
+  mode = m; vals = {};
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === m));
+  $("caseText").innerHTML = MODES[m].text; math($("caseText"));
+  $("presetBox").hidden = m !== "SSA" || quiz;
+  buildSliders(); update();
+}
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { if (quiz && b.dataset.mode !== "SSA") setQuiz(false); setMode(b.dataset.mode); if (quiz) newQuiz(); }));
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => setVals(PRESETS[b.dataset.preset])));
+
+/* ---------- quiz: how many triangles? ---------- */
+const RI = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function newQuiz() {
+  let v, kind = ["0", "r", "2", "1", "obt"][RI(0, 4)], guard = 0;
+  do {
+    guard++;
+    if (kind === "r") { const b = 2 * RI(2, 5); v = { A: 30, b, a: b / 2 }; }
+    else if (kind === "obt") { const A = RI(95, 150), b = RI(3, 9); v = { A, b, a: Math.random() < 0.5 ? RI(1, b) : RI(b + 1, 12) }; }
+    else {
+      const A = RI(20, 70), b = RI(4, 10), h = b * Math.sin(A * RAD);
+      const a = kind === "0" ? Math.floor(h * 10 - RI(3, 15)) / 10 : kind === "2" ? Math.round((h + (b - h) * (0.2 + 0.6 * Math.random())) * 10) / 10 : RI(b, b + 4);
+      v = { A, b, a };
+      if (kind === "2" && !(a > h + 0.05 && a < b)) v = null;
+      if (kind === "0" && !(a >= 0.5 && a < h - 0.05)) v = null;
+    }
+  } while (!v && guard < 50);
+  hidden = true; quizAnswer = null; $("qfb").innerHTML = "";
+  setVals(v);
+  quizAnswer = solve().tris.length;
+}
+function setQuiz(on) {
+  quiz = on; $("mExplore").setAttribute("aria-pressed", !on); $("mQuiz").setAttribute("aria-pressed", on);
+  $("quizBox").hidden = !on; $("presetBox").hidden = on || mode !== "SSA";
+  if (!on) { hidden = false; update(); }
+}
+$("mQuiz").addEventListener("click", () => { setQuiz(true); if (mode !== "SSA") setMode("SSA"); newQuiz(); });
+$("mExplore").addEventListener("click", () => setQuiz(false));
+$("qNew").addEventListener("click", newQuiz);
+document.querySelectorAll("[data-ans]").forEach((b) => b.addEventListener("click", () => {
+  if (!hidden) return;
+  const pick = +b.dataset.ans; total++; if (pick === quizAnswer) score++;
+  $("qScore").textContent = score; $("qTotal").textContent = total;
+  $("qfb").innerHTML = pick === quizAnswer ? `<div class="notice"><p><strong>Correct!</strong> ${quizAnswer} triangle${quizAnswer === 1 ? "" : "s"}.</p></div>` : `<div class="notice" style="border-color:#c0392b;background:#fdecea"><p><strong>Not quite.</strong> There ${quizAnswer === 1 ? "is 1 triangle" : `are ${quizAnswer} triangles`}. Look at the drawing and the table to see why.</p></div>`;
+  hidden = false; update();
+}));
+
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(update, 150); });
+window.addEventListener("load", () => { math(document.querySelector(".law")); math(document.querySelector(".which")); setMode(mode); if (params.get("quiz")) $("mQuiz").click(); });
+</script>
+</body>
+</html>
