@@ -11,6 +11,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    ul.sections { list-style: none; padding: 0 !important; margin: 8px 0 0 !important; }
+    ul.sections li { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0 !important; }
+    ul.sections li:last-child { border-bottom: 0; }
+    ul.sections li strong { display: inline-block; min-width: 42px; color: var(--green-800); }
+  </style>
 </head>
 <body data-root="../" data-page="classes">
 <div id="site-header"></div>
@@ -29,94 +35,163 @@
       <div class="notice" style="margin-bottom:22px">
         <p><strong>Our textbook:</strong> <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener"><em>Calculus</em> by Larson</a> (PDF in Google Drive; sign in with your school account if asked). Open a chapter below for its practice problems and study tools.</p>
       </div>
-      <div class="card" id="final-review" style="margin-bottom:22px;border-top:5px solid var(--gold-500)">
-        <div class="card-title"><h2>Final Review</h2></div>
-        <p>The final covers Chapters 1–3 (except 3.9), the derivative sections of Chapter 5, and L'Hôpital's Rule. Start with the study guide, then test yourself.</p>
-        <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0">
-          <a class="btn btn-gold" href="calculus-final.html">Final study guide</a>
-          <a class="btn btn-primary" href="../tools/practice.html?mode=test&amp;exam=calc">Mock final</a>
-          <a class="btn btn-outline" href="../tools/practice.html?mode=mix&amp;exam=calc">Review Mix</a>
+      <h2 class="sem-heading">First Semester</h2>
+      <div class="notice" id="final-review" style="margin-bottom:14px">
+        <p><strong>Final review:</strong> The final covers Chapters 1–3 (except 3.9), the derivative sections of Chapter 5, and L'Hôpital's Rule. Start with the study guide, then test yourself.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0">
+          <a class="btn btn-gold btn-sm" href="../tools/practice.html?mode=test&amp;exam=calc">Take a mock final</a>
+          <a class="btn btn-primary btn-sm" href="../tools/practice.html?mode=mix&amp;exam=calc">Review Mix</a>
+          <a class="btn btn-outline btn-sm" href="calculus-final.html">Final study guide</a>
         </p>
         <p style="margin:12px 0 0"><strong>Calculus at a glance:</strong> one printable color page. See how every topic builds on the limit and the derivative, with the key formula for each section.</p>
         <p style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0">
           <a class="btn btn-outline btn-sm" href="../assets/files/calculus/Calculus-at-a-Glance.pdf" target="_blank" rel="noopener">Open Calculus at a Glance (PDF)</a>
         </p>
       </div>
-      <h2 class="sem-heading" style="margin-top:0">Course Units</h2>
       <details class="unit">
         <summary><span class="num">Ch. 1</span> Limits and Their Properties</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Chapter 1</p>
-          <ul>
-          <li><a href="../tools/practice.html?topic=limits-analytic">1.3 Evaluating limits</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=continuity">1.4 Continuity & one-sided limits</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=infinite-limits">1.5 Infinite limits</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=calc-limits">Flashcards: limits & continuity</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>1.3</strong> Evaluating Limits Analytically — <a href="../tools/practice.html?topic=limits-analytic">Practice: Evaluating limits</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.4</strong> Continuity and One-Sided Limits — <a href="../tools/practice.html?topic=continuity">Practice: Continuity &amp; one-sided limits</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>1.5</strong> Infinite Limits — <a href="../tools/practice.html?topic=infinite-limits">Practice: Infinite limits</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>Review</strong> Whole chapter — <a href="../tools/flashcards.html?set=calc-limits">Flashcards: limits &amp; continuity</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
         <summary><span class="num">Ch. 2</span> Differentiation</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Chapter 2 and Section 8.7</p>
-          <ul>
-          <li><a href="../tools/practice.html?topic=tangent-line">2.1 Tangent lines</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=derivative-rules">2.2 Basic rules</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=product-quotient">2.3 Product & quotient rules</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=chain-rule">2.4 Chain rule</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=implicit">2.5 Implicit differentiation</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=related-rates">2.6 Related rates</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=lhopital">8.7 L'Hôpital's Rule</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=calc-derivatives">Flashcards: derivative rules</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>2.1</strong> The Derivative and the Tangent Line Problem — <a href="../tools/practice.html?topic=tangent-line">Practice: Tangent lines</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.2</strong> Basic Differentiation Rules and Rates of Change — <a href="../tools/practice.html?topic=derivative-rules">Practice: Basic rules</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.3</strong> Product and Quotient Rules and Higher-Order Derivatives — <a href="../tools/practice.html?topic=product-quotient">Practice: Product &amp; quotient rules</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.4</strong> The Chain Rule — <a href="../tools/practice.html?topic=chain-rule">Practice: Chain rule</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.5</strong> Implicit Differentiation — <a href="../tools/practice.html?topic=implicit">Practice: Implicit differentiation</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>2.6</strong> Related Rates — <a href="../tools/practice.html?topic=related-rates">Practice: Related rates</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>8.7</strong> Indeterminate Forms and L&#39;Hôpital&#39;s Rule — <a href="../tools/practice.html?topic=lhopital">Practice: L&#39;Hôpital&#39;s Rule</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>Review</strong> Whole chapter — <a href="../tools/flashcards.html?set=calc-derivatives">Flashcards: derivative rules</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
         <summary><span class="num">Ch. 3</span> Applications of Differentiation</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Chapter 3</p>
-          <ul>
-          <li><a href="../tools/practice.html?topic=extrema-interval">3.1 Extrema</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=mvt">3.2 Rolle's Theorem & MVT</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=increasing-decreasing">3.3 First Derivative Test</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=concavity">3.4 Concavity & Second Derivative Test</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=limits-infinity">3.5 Limits at infinity</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=optimization">3.7 Optimization</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=newtons-method">3.8 Newton's Method</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/derivative-explorer.html">Derivative Explorer</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>3.1</strong> Extrema on an Interval — <a href="../tools/practice.html?topic=extrema-interval">Practice: Extrema</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.2</strong> Rolle&#39;s Theorem and the Mean Value Theorem — <a href="../tools/practice.html?topic=mvt">Practice: Rolle&#39;s Theorem &amp; MVT</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.3</strong> Increasing and Decreasing Functions and the First Derivative Test — <a href="../tools/practice.html?topic=increasing-decreasing">Practice: First Derivative Test</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.4</strong> Concavity and the Second Derivative Test — <a href="../tools/practice.html?topic=concavity">Practice: Concavity &amp; Second Derivative Test</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.5</strong> Limits at Infinity — <a href="../tools/practice.html?topic=limits-infinity">Practice: Limits at infinity</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.7</strong> Optimization Problems — <a href="../tools/practice.html?topic=optimization">Practice: Optimization</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>3.8</strong> Newton&#39;s Method — <a href="../tools/practice.html?topic=newtons-method">Practice: Newton&#39;s Method</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>Review</strong> Whole chapter — <a href="../tools/derivative-explorer.html">Derivative Explorer</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
+      <h2 class="sem-heading">Second Semester</h2>
       <details class="unit">
         <summary><span class="num">Ch. 4</span> Integration</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Chapter 4</p>
-          <ul>
-          <li><a href="../tools/flashcards.html?set=calc-integrals">Flashcards: basic integrals</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=definite-integral">Practice: definite integrals</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>Review</strong> Whole chapter — <a href="../tools/flashcards.html?set=calc-integrals">Flashcards: basic integrals</a> · <a href="../tools/practice.html?topic=definite-integral">Practice: Definite integrals</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
         <summary><span class="num">Ch. 5</span> Logarithmic, Exponential &amp; Other Transcendental Functions</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Chapter 5</p>
-          <ul>
-          <li><a href="../tools/practice.html?topic=ln-derivatives">5.1 Derivatives of ln x</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=inverse-derivative">5.3 Inverse functions</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=exp-derivatives">5.4 Exponential derivatives</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=other-bases">5.5 Other bases</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=inverse-trig-derivatives">5.6 Inverse trig derivatives</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/flashcards.html?set=calc-log-exp-inverse">Flashcards: logs, exponentials & inverses</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>5.1</strong> The Natural Logarithmic Function: Differentiation — <a href="../tools/practice.html?topic=ln-derivatives">Practice: Derivatives of ln x</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.3</strong> Inverse Functions — <a href="../tools/practice.html?topic=inverse-derivative">Practice: Inverse functions</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.4</strong> Exponential Functions: Differentiation and Integration — <a href="../tools/practice.html?topic=exp-derivatives">Practice: Exponential derivatives</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.5</strong> Bases Other than e and Applications — <a href="../tools/practice.html?topic=other-bases">Practice: Other bases</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>5.6</strong> Inverse Trigonometric Functions: Differentiation — <a href="../tools/practice.html?topic=inverse-trig-derivatives">Practice: Inverse trig derivatives</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>Review</strong> Whole chapter — <a href="../tools/flashcards.html?set=calc-log-exp-inverse">Flashcards: logs, exponentials &amp; inverses</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
       <details class="unit">
         <summary><span class="num">Ch. 6–7</span> Final Unit: Differential Equations &amp; Applications of Integration</summary>
         <div class="unit-body">
           <p style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">Read it: <a href="https://drive.google.com/file/d/1pWoMRkxPATurRFf_e7s1RL_yKP_utVg9/view?usp=drive_link" target="_blank" rel="noopener">Calculus</a> (Larson), Sections 6.1–6.2 and 7.1–7.3</p>
-          <ul>
-          <li><a href="../tools/practice.html?topic=slope-euler">6.1 Slope fields &amp; Euler's Method</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=growth-decay">6.2 Differential equations: growth &amp; decay</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=area-between">7.1 Area of a region between two curves</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=disk-washer">7.2 Volume: the disk method</a> <span class="tag gold">Study tool</span></li>
-          <li><a href="../tools/practice.html?topic=shell-method">7.3 Volume: the shell method</a> <span class="tag gold">Study tool</span></li>
-        </ul></div>
+          <ul class="sections">
+          <li><strong>6.1</strong> Slope Fields and Euler&#39;s Method — <a href="../tools/practice.html?topic=slope-euler">Practice: Slope fields &amp; Euler&#39;s Method</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>6.2</strong> Differential Equations: Growth and Decay — <a href="../tools/practice.html?topic=growth-decay">Practice: Growth &amp; decay</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.1</strong> Area of a Region Between Two Curves — <a href="../tools/practice.html?topic=area-between">Practice: Area between curves</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.2</strong> Volume: The Disk Method — <a href="../tools/practice.html?topic=disk-washer">Practice: Disk method</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          <li><strong>7.3</strong> Volume: The Shell Method — <a href="../tools/practice.html?topic=shell-method">Practice: Shell method</a>
+            <!-- add assignments here, e.g. <br><a href="LINK" target="_blank" rel="noopener">Assignment</a> -->
+          </li>
+          </ul>
+        </div>
       </details>
     </div>
 
@@ -150,11 +225,22 @@
         <ul class="check-list"><li>TI-Nspire CAS</li><li>Chromebook</li></ul>
       </div>
       <div class="card">
+        <div class="card-title"><h3>Study Tools</h3></div>
+        <ul class="link-list">
+          <li><a href="../assets/files/calculus/Calculus-at-a-Glance.pdf" target="_blank" rel="noopener">Calculus at a Glance (PDF)</a></li>
+          <li><a href="calculus-final.html">Final study guide</a></li>
+          <li><a href="../tools/practice.html?mode=mix&amp;exam=calc">Review Mix</a></li>
+          <li><a href="../tools/practice.html?mode=test&amp;exam=calc">Mock Final</a></li>
+          <li><a href="../tools/derivative-explorer.html">Derivative Explorer</a></li>
+          <li><a href="../tools/flashcards.html?set=calc-limits">Limits flashcards</a></li>
+          <li><a href="../tools/flashcards.html?set=calc-derivatives">Derivative rules flashcards</a></li>
+          <li><a href="../tools/index.html">All study tools</a></li>
+        </ul>
+      </div>
+      <div class="card">
         <div class="card-title"><h3>Helpful Links</h3></div>
         <ul class="link-list">
           <li><a href="https://www.desmos.com/testing/collegeboard/graphing" target="_blank" rel="noopener">Desmos Graphing Calculator (College Board AP version)</a></li>
-          <li><a href="../assets/files/calculus/Calculus-at-a-Glance.pdf" target="_blank" rel="noopener">Calculus at a Glance (PDF)</a></li>
-          <li><a href="../tools/index.html">All study tools</a></li>
         </ul>
       </div>
     </aside>
