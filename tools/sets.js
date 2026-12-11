@@ -246,8 +246,6 @@ const FLASHCARD_SETS = {
       ["Point of inflection", "A point where the graph changes concavity. Look where \\(f'' = 0\\) or is undefined, and check that the sign of \\(f''\\) changes."],
       ["Second Derivative Test", "If \\(f'(c) = 0\\): \\(f''(c) > 0\\) ⇒ relative min, \\(f''(c) < 0\\) ⇒ relative max, \\(f''(c) = 0\\) ⇒ the test fails (use the First Derivative Test)."],
       ["Steps for optimization", "Write the quantity to maximize/minimize, use a constraint to write it in one variable, find the domain, set the derivative to 0, and check endpoints / use a derivative test."],
-      ["Newton's Method", "\\(x_{n+1} = x_n - \\dfrac{f(x_n)}{f'(x_n)}\\)"],
-      ["When can Newton's Method fail?", "If \\(f'(x_n) = 0\\), or if the guesses bounce around or move away from the zero (a poor first guess)."],
     ],
   },
 
