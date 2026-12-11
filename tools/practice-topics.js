@@ -1447,7 +1447,7 @@ const TOPICS = {
 
   /* =======================================================
      Calculus — Final Review
-     (Larson, Calculus: 1.1–1.5, 2.1–2.6, 3.1–3.8,
+     (Larson, Calculus: 1.1–1.5, 2.1–2.6, 3.1–3.7,
       5.1 & 5.3–5.6 derivatives, 8.7 L'Hôpital's Rule)
      ======================================================= */
 
@@ -1762,7 +1762,7 @@ const TOPICS = {
       explain: `\\(P = x(${S} - x) = ${S}x - x^2\\). \\(P' = ${S} - 2x = 0\\) gives \\(x = ${S / 2}\\). Product: \\(${S / 2}\\cdot${S / 2} = ${S * S / 4}\\).` };
   }},
 
-  "newtons-method": { course: CF, exam: "calc", ch: 3, name: "3.8 Newton's Method", gen() {
+  "newtons-method": { course: CF, name: "3.8 Newton's Method (not on the final)", gen() {   // no exam/ch: left out of the mock final and Review Mix
     if (Math.random() < 0.5) {
       let a; do { a = R(2, 60); } while (Number.isInteger(Math.sqrt(a)));
       const x1 = Math.round(Math.sqrt(a)), x2 = (x1 * x1 + a) / (2 * x1);
